@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Rota de Prospecção</title>
+<script>
+  // Aplica o tema salvo o quanto antes, pra não piscar o tema errado ao carregar a página.
+  try{
+    var __t = localStorage.getItem('rota_prospeccao_theme');
+    if(__t === 'light') document.documentElement.setAttribute('data-theme','light');
+  }catch(e){}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -29,6 +36,25 @@
   --gold:#e8b94a;
   --radius:10px;
 }
+html[data-theme="light"]{
+  --ink:#f4f5f7;
+  --surface:#ffffff;
+  --surface-2:#f2f4f7;
+  --surface-3:#e7eaef;
+  --border:#dde1e8;
+  --text:#1a1f29;
+  --muted:#5b6478;
+  --accent:#e8722a;
+  --accent-dim:#f4b48a;
+  --teal:#0f9d8f;
+  --success:#159865;
+  --warning:#b6790a;
+  --danger:#d9463f;
+  --gold:#a67a1f;
+}
+html[data-theme="light"] .brand-mark,
+html[data-theme="light"] .login-submit{color:#1a1206;}
+html[data-theme="light"] ::-webkit-scrollbar-thumb{background:var(--border);}
 *{box-sizing:border-box;}
 html,body{margin:0;padding:0;background:var(--ink);color:var(--text);font-family:'Inter',sans-serif;}
 body{min-height:100vh;}
@@ -38,9 +64,18 @@ button{font-family:'Inter',sans-serif;cursor:pointer;}
 ::-webkit-scrollbar{width:8px;height:8px;}
 ::-webkit-scrollbar-thumb{background:var(--surface-3);border-radius:8px;}
 
-#app{display:flex;min-height:100vh;}
+#app{display:flex;flex-direction:column;min-height:100vh;}
+.app-row{display:flex;flex:1;min-height:100vh;}
 
 /* SIDEBAR */
+/* ADMIN BAR (Modo Administrador / Simular Usuário) */
+.admin-bar{display:none;align-items:center;gap:14px;padding:10px 22px;font-size:12.5px;flex-shrink:0;flex-wrap:wrap;}
+.admin-bar.admin-select-bar{background:var(--surface-2);color:var(--muted);border-bottom:1px solid var(--border);}
+.admin-bar.admin-select-bar select{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12.5px;font-family:'Inter';}
+.admin-bar.impersonate-banner{background:rgba(251,191,36,.14);color:var(--warning);border-bottom:1px solid rgba(251,191,36,.35);font-weight:600;justify-content:space-between;}
+.admin-bar button{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 13px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;flex-shrink:0;}
+.admin-bar button:hover{border-color:var(--accent);color:var(--accent);}
+
 .sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);padding:22px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;}
 .brand{display:flex;align-items:center;gap:10px;padding:0 8px 20px 8px;border-bottom:1px solid var(--border);margin-bottom:14px;}
 .brand-mark{width:34px;height:34px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--gold));display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#1a1206;font-size:15px;flex-shrink:0;}
@@ -71,12 +106,18 @@ button{font-family:'Inter',sans-serif;cursor:pointer;}
 
 /* KPI CARDS */
 .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px;}
+.calls-summary-row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:26px;}
+.call-stat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 18px;min-width:110px;text-align:center;}
+.call-stat-val{font-family:'Space Grotesk';font-size:22px;font-weight:700;color:var(--accent);}
+.call-stat-lbl{font-size:11px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.03em;}
 .kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
 .kpi .lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;}
 .kpi .val{font-family:'Space Grotesk';font-size:26px;font-weight:700;}
 .kpi .val.accent{color:var(--accent);}
 .kpi .val.teal{color:var(--teal);}
 .kpi .val.danger{color:var(--danger);}
+.kpi.kpi-click{cursor:pointer;transition:.15s;}
+.kpi.kpi-click:hover{border-color:var(--accent);background:var(--surface-2);transform:translateY(-1px);}
 
 /* TICKETS - próximas ações */
 .section-label{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:26px 0 12px 0;display:flex;align-items:center;gap:8px;}
@@ -94,9 +135,19 @@ button{font-family:'Inter',sans-serif;cursor:pointer;}
 .ticket .tcompany{font-weight:700;font-size:14.5px;margin-bottom:3px;}
 .ticket .taction{font-size:12.5px;color:var(--muted);}
 .empty-state{padding:30px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--border);border-radius:8px;}
+.ticket-companies{display:flex;flex-direction:column;gap:2px;margin-top:8px;max-height:220px;overflow-y:auto;}
+.ticket-company-item{padding:7px 8px;border-radius:6px;cursor:pointer;transition:.1s;}
+.ticket-company-item:hover{background:var(--surface-3);}
+.ticket-company-item .tcompany{font-size:13.5px;margin-bottom:1px;}
+.ticket-company-item .taction{font-size:11.5px;}
 
 /* TABLE */
-.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+.filters{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center;}
+.checkbox-filter{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);background:var(--surface);border:1px solid var(--border);padding:8px 12px;border-radius:8px;cursor:pointer;user-select:none;}
+.checkbox-filter input{width:auto;}
+.bulk-schedule-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:rgba(255,138,61,.1);border:1px solid rgba(255,138,61,.35);border-radius:10px;padding:12px 16px;margin-bottom:16px;font-size:13px;}
+.bulk-schedule-bar label{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px;}
+.bulk-schedule-bar input[type="date"]{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:6px 10px;border-radius:6px;font-size:12.5px;}
 .filters select{min-width:130px;}
 .scroll-table-wrap{max-height:420px;overflow-y:auto;border-radius:var(--radius);}
 .scroll-table-wrap table{border-radius:var(--radius);}
@@ -110,14 +161,10 @@ tr:last-child td{border-bottom:none;}
 tr.row-hover{cursor:pointer;transition:.1s;}
 tr.row-hover:hover{background:var(--surface-2);}
 .pill{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap;}
-.pill-lead{background:rgba(141,150,168,.18);color:var(--muted);}
-.pill-contato{background:rgba(45,212,191,.15);color:var(--teal);}
-.pill-diagnostico{background:rgba(232,185,74,.15);color:var(--gold);}
-.pill-proposta{background:rgba(255,138,61,.15);color:var(--accent);}
+.pill-prospectando{background:rgba(141,150,168,.18);color:var(--muted);}
 .pill-negociacao{background:rgba(251,191,36,.15);color:var(--warning);}
-.pill-ganho{background:rgba(52,211,153,.15);color:var(--success);}
-.pill-perdido{background:rgba(248,113,113,.15);color:var(--danger);}
-.pill-ativo{background:rgba(52,211,153,.22);color:var(--success);}
+.pill-cliente{background:rgba(52,211,153,.18);color:var(--success);}
+.pill-arquivado{background:rgba(248,113,113,.15);color:var(--danger);}
 .mini-tag{display:inline-block;background:var(--surface-3);color:var(--muted);font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:12px;margin:1px 3px 1px 0;white-space:nowrap;}
 .ticket .tprod{margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;}
 .prio{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:6px;}
@@ -151,6 +198,42 @@ tr.row-hover:hover{background:var(--surface-2);}
 .section-block{padding:20px 0;border-bottom:1px solid var(--border);}
 .section-block:last-child{border-bottom:none;}
 .pane-title{font-size:13.5px;font-weight:700;color:var(--accent);margin-bottom:14px;text-transform:uppercase;letter-spacing:.03em;}
+.pane-title-toggle{cursor:pointer;user-select:none;display:flex;align-items:center;gap:8px;margin-bottom:0;padding:6px 0;}
+.pane-title-toggle:hover{color:#ff9d5c;}
+.pane-chevron{display:inline-block;transition:transform .15s;font-size:11px;color:var(--muted);}
+.pane-chevron.open{transform:rotate(90deg);color:var(--accent);}
+.pane-body{padding-top:14px;}
+.pane-body.collapsed{display:none;}
+.opt-gear{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 0 0 4px;}
+.opt-gear:hover{color:var(--accent);}
+.opt-manager{margin-top:8px;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:10px;}
+.opt-manager-list{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;max-height:160px;overflow-y:auto;}
+.opt-manager-item{display:flex;justify-content:space-between;align-items:center;font-size:12px;padding:4px 8px;background:var(--surface-3);border-radius:6px;}
+.opt-manager-item button{background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer;}
+.opt-manager-item button:hover{color:var(--danger);}
+.opt-manager-empty{font-size:11.5px;color:var(--muted);padding:4px 8px;}
+.opt-manager-add{display:flex;gap:6px;}
+.opt-manager-add input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:6px;font-size:12px;}
+
+/* COMBO (Nicho / Status no Funil) — lista com seleção e "✕" para excluir */
+.combo-wrap{position:relative;}
+.combo-input-row{display:flex;gap:6px;}
+.combo-input-row input{flex:1;min-width:0;}
+.combo-input-row input[readonly]{cursor:pointer;}
+.combo-arrow-btn{flex-shrink:0;width:36px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);border-radius:7px;font-size:12px;cursor:pointer;}
+.combo-arrow-btn:hover{color:var(--accent);border-color:var(--accent);}
+.combo-dropdown{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:5;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px;box-shadow:0 10px 28px rgba(0,0,0,.35);}
+.combo-list{display:flex;flex-direction:column;gap:2px;max-height:180px;overflow-y:auto;margin-bottom:8px;}
+.combo-item{display:flex;justify-content:space-between;align-items:center;border-radius:6px;padding:2px;}
+.combo-item:hover{background:var(--surface-3);}
+.combo-item-text{flex:1;padding:6px 8px;font-size:12.5px;cursor:pointer;}
+.combo-item-del{flex-shrink:0;background:none;border:none;color:var(--muted);font-size:11px;padding:6px 8px;cursor:pointer;}
+.combo-item-del:hover{color:var(--danger);}
+.combo-empty{font-size:11.5px;color:var(--muted);padding:6px 8px;}
+.combo-add-row{display:flex;gap:6px;border-top:1px solid var(--border);padding-top:8px;}
+.combo-add-row input{flex:1;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:7px 9px;border-radius:6px;font-size:12px;}
+.price-block{background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:14px;}
+.price-block-title{font-size:12px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.03em;margin-bottom:10px;}
 .form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
 .form-grid.full{grid-template-columns:1fr;}
 .field{display:flex;flex-direction:column;gap:5px;}
@@ -183,6 +266,10 @@ tr.row-hover:hover{background:var(--surface-2);}
 .hist-item .hi-result{font-size:11px;color:var(--muted);}
 .hist-del{background:none;border:none;color:var(--muted);font-size:11px;}
 .hist-del:hover{color:var(--danger);}
+.sc-pill{display:inline-block;margin-left:8px;padding:2px 9px;border-radius:14px;font-size:10.5px;font-weight:700;}
+.sc-pill.sc-pendente{background:rgba(251,191,36,.15);color:var(--warning);}
+.sc-pill.sc-concluido{background:rgba(52,211,153,.15);color:var(--success);}
+.sc-pill.sc-cancelado{background:rgba(141,150,168,.18);color:var(--muted);}
 
 .empty-companies{text-align:center;padding:60px 20px;color:var(--muted);}
 
@@ -221,14 +308,48 @@ tr.row-hover:hover{background:var(--surface-2);}
 .toast{position:fixed;bottom:24px;right:24px;background:var(--surface-3);border:1px solid var(--border);padding:12px 18px;border-radius:8px;font-size:13px;z-index:100;display:none;box-shadow:0 8px 24px rgba(0,0,0,.3);}
 .toast.show{display:block;}
 
-@media (max-width:800px){
-  #app{flex-direction:column;}
-  .sidebar{width:100%;height:auto;position:relative;flex-direction:row;overflow-x:auto;padding:12px;}
-  .brand{display:none;}
-  .sidebar-foot{display:none;}
-  .main{padding:18px;}
+/* ===================== RESPONSIVIDADE (Etapa 1: layout geral + menu) ===================== */
+.mobile-menu-toggle{display:none;}
+.mobile-sidebar-backdrop{display:none;}
+
+/* Tablet — ajustes leves, estrutura desktop preservada */
+@media (max-width:1024px){
+  .sidebar{width:190px;}
+  .main{padding:24px;}
+}
+
+/* Celular/tablet retrato — menu vira gaveta (off-canvas) */
+@media (max-width:768px){
+  .mobile-menu-toggle{
+    display:flex;align-items:center;justify-content:center;
+    position:fixed;top:14px;left:14px;z-index:60;
+    width:42px;height:42px;border-radius:10px;
+    background:var(--surface);border:1px solid var(--border);color:var(--text);
+    font-size:19px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  #app{padding-top:0;}
+  .app-row{flex-direction:column;min-height:auto;}
+  .sidebar{
+    position:fixed;top:0;left:0;height:100vh;width:250px;max-width:82vw;
+    transform:translateX(-100%);transition:transform .25s ease;
+    z-index:59;box-shadow:0 0 32px rgba(0,0,0,.4);
+  }
+  .sidebar.mobile-open{transform:translateX(0);}
+  .mobile-sidebar-backdrop{
+    display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);
+    z-index:58;opacity:0;pointer-events:none;transition:opacity .25s ease;
+  }
+  .mobile-sidebar-backdrop.show{opacity:1;pointer-events:auto;}
+  .main{width:100%;padding:70px 16px 40px 16px;}
   .form-grid{grid-template-columns:1fr;}
 }
+
+/* Celular pequeno — ajustes finos de espaçamento/tipografia */
+@media (max-width:480px){
+  .main{padding:66px 12px 32px 12px;}
+  .page-title{font-size:19px;}
+}
+
 
 /* LOGIN SCREEN */
 #loginScreen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
@@ -247,12 +368,15 @@ tr.row-hover:hover{background:var(--surface-2);}
 .login-switch{text-align:center;margin-top:16px;font-size:12.5px;color:var(--muted);}
 .login-switch a{color:var(--accent);text-decoration:none;cursor:pointer;font-weight:600;}
 #app{display:none;}
-#app.ready{display:flex;}
+#app.ready{display:flex;flex-direction:column;}
+#suspendedScreen{min-height:100vh;display:none;align-items:center;justify-content:center;padding:20px;}
 
 .user-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;font-size:11.5px;color:var(--muted);}
 .user-chip .email{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:120px;}
 .logout-btn{background:none;border:none;color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;padding:2px 4px;}
 .logout-btn:hover{color:var(--danger);}
+.theme-toggle-btn{width:100%;background:var(--surface-2);border:1px solid var(--border);color:var(--text);padding:8px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;margin-bottom:10px;}
+.theme-toggle-btn:hover{border-color:var(--accent);color:var(--accent);}
 </style>
 </head>
 <body>
@@ -285,31 +409,52 @@ tr.row-hover:hover{background:var(--surface-2);}
   </div>
 </div>
 
-<div id="app">
-  <div class="sidebar">
-    <div class="brand">
+<div id="suspendedScreen">
+  <div class="login-card" style="text-align:center;">
+    <div class="login-brand" style="justify-content:center;margin-bottom:20px;">
       <div class="brand-mark">RP</div>
-      <div class="brand-text"><div class="t1">Rota de Prospecção</div><div class="t2">CRM B2B</div></div>
+      <div class="brand-text" style="text-align:left;"><div class="t1">Rota de Prospecção</div><div class="t2">CRM B2B</div></div>
     </div>
-    <button class="nav-item active" data-view="dashboard"><span class="dot"></span>Painel</button>
-    <button class="nav-item" data-view="empresas"><span class="dot"></span>Empresas</button>
-    <button class="nav-item" data-view="pipeline"><span class="dot"></span>Pipeline</button>
-    <button class="nav-item" data-view="relatorios"><span class="dot"></span>Relatórios</button>
-    <button class="nav-item" data-view="importar"><span class="dot"></span>Importar Planilha</button>
-    <div class="sidebar-foot">
-      <div class="user-chip">
-        <span class="email" id="userEmailLabel">—</span>
-        <button class="logout-btn" onclick="handleLogout()">Sair</button>
-      </div>
-      <div style="margin-top:6px;">Dados salvos na nuvem<br>(Firebase Firestore).</div>
-      <div id="versionLabel" style="margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;opacity:.7;">Versão —</div>
-    </div>
+    <div class="login-title" style="color:var(--danger);font-size:16px;">Conta Suspensa</div>
+    <p style="font-size:13.5px;color:var(--muted);line-height:1.5;margin:16px 0;">Sua conta está temporariamente suspensa. Entre em contato com o suporte para regularizar o acesso.</p>
+    <button class="login-submit" onclick="handleLogout()" style="background:var(--surface-3);color:var(--text);margin-top:10px;">Sair</button>
   </div>
-  <div class="main" id="main"></div>
+</div>
+
+<div id="app">
+  <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Abrir menu">☰</button>
+  <div class="mobile-sidebar-backdrop" id="mobileSidebarBackdrop"></div>
+  <div class="admin-bar" id="adminBar"></div>
+  <div class="app-row">
+    <div class="sidebar" id="sidebarEl">
+      <div class="brand">
+        <div class="brand-mark">RP</div>
+        <div class="brand-text"><div class="t1">Rota de Prospecção</div><div class="t2">CRM B2B</div></div>
+      </div>
+      <button class="nav-item active" data-view="dashboard"><span class="dot"></span>Painel</button>
+      <button class="nav-item" data-view="empresas"><span class="dot"></span>Empresas</button>
+      <button class="nav-item" data-view="pipeline"><span class="dot"></span>Pipeline</button>
+      <button class="nav-item" data-view="relatorios"><span class="dot"></span>Relatórios</button>
+      <button class="nav-item" data-view="importar"><span class="dot"></span>Importar Planilha</button>
+      <div class="sidebar-foot">
+        <button type="button" class="theme-toggle-btn" id="themeToggleBtn" onclick="toggleTheme()">☀️ Modo Claro</button>
+        <div class="user-chip">
+          <span class="email" id="userEmailLabel">—</span>
+          <button class="logout-btn" onclick="handleLogout()">Sair</button>
+        </div>
+        <div style="margin-top:6px;">Dados salvos na nuvem<br>(Firebase Firestore).</div>
+        <div id="versionLabel" style="margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:10px;opacity:.7;">Versão —</div>
+      </div>
+    </div>
+    <div class="main" id="main"></div>
+  </div>
 </div>
 
 <div class="overlay" id="overlay">
   <div class="modal" id="modal"></div>
+</div>
+<div class="overlay" id="kpiOverlay">
+  <div class="modal" id="kpiModal" style="max-width:640px;"></div>
 </div>
 <div class="overlay" id="confirmCloseOverlay">
   <div class="modal" style="max-width:400px;">

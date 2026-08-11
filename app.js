@@ -7,6 +7,133 @@
 
    HISTÓRICO DE VERSÕES
    ---------------------------------------------------------
+   Versão 1.18 — Status da Empresa passou a ter 4 opções fixas
+                 (Prospectando, Em Negociação, Cliente, Arquivado),
+                 sem possibilidade de criar/editar/excluir opções.
+                 Migração automática (executada uma única vez por
+                 usuário) converte os status antigos para os novos
+                 e registra no console quantas empresas foram
+                 migradas. Pipeline agora tem 4 colunas. No Painel,
+                 "Clientes ativos" virou "Clientes" e o cartão
+                 "Fechados (ganho)" foi substituído por "Em
+                 Negociação". Cores dos status atualizadas.
+   Versão 1.17 — Responsividade Mobile (Etapa 1 de 3): menu
+                 lateral agora vira uma gaveta no celular/tablet
+                 (botão ☰, fecha sozinho ao escolher uma opção ou
+                 ao tocar fora dele). Fundamentos de layout para
+                 telas pequenas (breakpoints 1024px/768px/480px),
+                 eliminando rolagem horizontal. Desktop permanece
+                 idêntico. Próximas etapas: formulários/modais/
+                 Empresas, depois Painel/Pipeline/Relatórios.
+   Versão 1.16 — Corrigido o "Ligações de hoje" do Painel, que
+                 podia mostrar 0 mesmo com ligações registradas.
+                 A causa era um bug de fuso horário: o sistema
+                 calculava "hoje" usando horário de Brasília (ou
+                 o fuso do seu computador) em algumas partes do
+                 código, mas usando UTC em outras — à noite (a
+                 partir de ~21h, dependendo do fuso), o UTC já
+                 tinha virado o dia seguinte, e "hoje" nunca
+                 batia com nada. Agora todo o sistema usa
+                 consistentemente o fuso local em qualquer
+                 cálculo de "hoje"/data.
+   Versão 1.15 — Máscara de telefone com exemplo genérico de
+                 DDD "(99) 99999-9999" em vez de um DDD fixo.
+                 Novo resultado de contato "Telefone Errado".
+                 Novo resumo "Ligações de hoje" no Painel,
+                 mostrando o total de ligações do dia e a
+                 contagem por resultado (errados, sem resposta,
+                 sem interesse, reagendados, etc). Filtro "Hoje"
+                 adicionado também nos Relatórios.
+   Versão 1.14 — Proteção extra: o admin nunca é bloqueado pela
+                 checagem de suspensão (mesmo que seu e-mail
+                 acabe marcado como suspenso por engano). Tema
+                 Claro/Escuro: botão no rodapé do menu lateral,
+                 escolha salva no navegador e aplicada
+                 automaticamente na próxima vez que abrir o
+                 sistema. Agendamento em lote na aba Empresas:
+                 filtro "Sem próxima ação" para achar rápido quem
+                 ainda não tem ligação marcada, checkbox em cada
+                 linha da tabela pra selecionar manualmente, e um
+                 botão pra marcar a data de ligação de todos os
+                 selecionados de uma vez.
+   Versão 1.13 — Bloqueio por Inadimplência: adicionado o botão
+                 "Gerenciar Usuários" na visão do Administrador,
+                 permitindo alternar o status de cada cliente
+                 entre "Ativo" e "Suspenso". Usuários suspensos
+                 são bloqueados no momento do login e recebem
+                 uma tela de aviso, impedindo o acesso ao CRM.
+   Versão 1.12 — Modo Administrador (Superadmin / Simular
+                 Usuário): o e-mail definido em ADMIN_EMAIL vê
+                 uma barra no topo com um seletor de usuários
+                 (alimentado por um diretório próprio no
+                 Firestore, criado a cada login) e pode "ver
+                 como" qualquer um deles — a partir daí, tudo
+                 que for cadastrado, editado, excluído ou
+                 importado de planilha grava na conta desse
+                 usuário, não na do admin, até clicar em "Sair
+                 do Modo Simulação". IMPORTANTE: isso exige
+                 atualizar as Regras de Segurança do Firestore
+                 (veja instruções separadas) — sem isso, o
+                 Firestore recusa o acesso do admin aos dados de
+                 outros usuários mesmo com a tela liberando.
+   Versão 1.11 — A lista de contatos já registrados no Histórico
+                 agora fica oculta por padrão, com um "Ver/Ocultar
+                 contatos já registrados" pra abrir só quando
+                 precisar (fica mais limpo); cartões de indicadores
+                 e tickets do Painel agora consideram só o
+                 histórico MAIS RECENTE de cada empresa — se esse
+                 último contato não tiver próxima ação pendente, a
+                 empresa não aparece mais espalhada em vários
+                 cartões de dias diferentes por causa de contatos
+                 antigos já superados; a coluna "Próxima ação" da
+                 tabela de empresas agora sempre mostra a última
+                 data/hora registrada no histórico mais recente, em
+                 vermelho quando estiver atrasada.
+   Versão 1.10 — Data do Contato e Data da Próxima Ação agora
+                 incluem hora (ex: 20/07/2026 - 14:30); registros
+                 já lançados no histórico podem ser reabertos para
+                 edição, incluindo um Status do Contato (Pendente /
+                 Concluído / Cancelado) — ao marcar como Concluído
+                 ou Cancelado, a empresa deixa de aparecer nos
+                 cartões de indicadores e nos tickets de próxima
+                 ação; os cartões de indicadores (Empresas, Ações
+                 Atrasadas, Ações Hoje, Clientes Ativos, Fechados)
+                 agora abrem, ao serem clicados, a relação completa
+                 de empresas daquele grupo, em ordem crescente de
+                 data/hora; os tickets de próxima ação agora
+                 agrupam por dias de atraso/antecedência, listando
+                 o nome de todas as empresas de cada grupo (ex:
+                 "5 dias atrasado" mostra as 3 empresas nessa
+                 situação, em vez de exigir rolagem por cartões
+                 individuais).
+   Versão 1.09 — Corrigida a causa real de empresas que não
+                 abriam ao clicar: empresas cadastradas antes de
+                 atualizações que adicionaram novos campos (como
+                 os preços por produto) travavam ao abrir, pois
+                 faltavam pedaços da estrutura de dados esperada.
+                 Agora qualquer empresa, de qualquer época, é
+                 "atualizada" automaticamente ao ser carregada.
+   Versão 1.08 — Corrigido bug em que empresas com certos
+                 caracteres no nome (ex: "&", "|") não abriam
+                 ao clicar, no Painel, em Empresas e no Pipeline.
+                 O clique agora usa um método mais robusto que
+                 funciona com qualquer caractere no nome/id.
+   Versão 1.07 — Nicho e Status no Funil agora usam o mesmo
+                 componente: uma lista com clique para selecionar
+                 e "✕" para excluir cada opção (Origem do Lead
+                 também migrada para o mesmo padrão, corrigindo
+                 um bug que tinha deixado o gerenciador dela
+                 quebrado na versão anterior).
+   Versão 1.06 — Nicho com autocompletar (nichos já usados);
+                 Concorrentes Diretos e Posição dos Concorrentes
+                 unificados em um único campo; máscara automática
+                 de telefone (XX) XXXXX-XXXX; preços separados por
+                 produto na aba Comercial (GBP com 3 níveis, Site e
+                 SEO com valor + mensalidade, Planejamento com
+                 valor único); Origem do Lead e Status no Funil
+                 agora são listas editáveis (adicionar/remover);
+                 campo de Observações em Contato, GBP e Site/SEO;
+                 seções da ficha da empresa agora recolhem/expandem.
    Versão 1.05 — Campo "Arquivo/Lista de Origem" (preenchido
                  automaticamente ao importar planilha); links
                  (Site, Google, Instagram, Facebook) agora abrem
@@ -19,21 +146,175 @@
                  (Salvar e fechar / Sair sem salvar / Continuar
                  editando); número de versão exibido no rodapé.
    =========================================================== */
-const APP_VERSION = '1.05';
+const APP_VERSION = '1.18';
 const firebaseConfig = {
-  apiKey: "AIzaSyC9aL-2LL4K8K-Lhn1u14Lhn6fCzJFjBS4",
-  authDomain: "crm-teste-eleide.firebaseapp.com",
-  projectId: "crm-teste-eleide",
-  storageBucket: "crm-teste-eleide.firebasestorage.app",
-  messagingSenderId: "422899029298",
-  appId: "1:422899029298:web:694ff9b81d123bbb16332b"
+  apiKey: "AIzaSyDE_9igqRR5tdRU2enQWyyu0C0uJdab5u8",
+  authDomain: "rota-de-prospeccao.firebaseapp.com",
+  projectId: "rota-de-prospeccao",
+  storageBucket: "rota-de-prospeccao.firebasestorage.app",
+  messagingSenderId: "382395912076",
+  appId: "1:382395912076:web:676ab63dbaf4fcfe8cd0a9"
 };
+
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
 
 let currentUser = null;
 let authMode = 'login'; // 'login' | 'signup'
+
+/* ---------------- MODO ADMINISTRADOR (Superadmin / Simular Usuário) ----------------
+   ATENÇÃO: troque o e-mail abaixo pelo seu e-mail de administrador antes de publicar.
+   Esse e-mail também precisa ser colocado nas Regras de Segurança do Firestore
+   (veja as instruções que acompanham esta atualização) — sem isso, o Firestore
+   vai recusar as leituras/gravações do admin em contas de outros usuários,
+   mesmo que a tela deixe escolher um usuário. A checagem aqui no app.js é só
+   pra mostrar/esconder o seletor; quem garante a segurança de verdade é a regra. */
+const ADMIN_EMAIL = 'mauricioreis.eu@gmail.com';
+
+let isAdmin = false;
+let impersonatedUser = null; // {uid, email} enquanto o admin estiver "vendo como" outro usuário, ou null
+let directoryUsers = [];     // [{uid, email}] usuários conhecidos, carregado só para o admin
+
+/* uid/e-mail "efetivos" — é isso que todo o resto do app (Firestore, importação
+   de planilha, etc.) deve usar em vez de currentUser.uid diretamente, para que
+   o Modo Simulação funcione de forma transparente em qualquer parte do sistema. */
+function effectiveUid(){
+  if(isAdmin && impersonatedUser) return impersonatedUser.uid;
+  return currentUser ? currentUser.uid : null;
+}
+function effectiveEmail(){
+  if(isAdmin && impersonatedUser) return impersonatedUser.email;
+  return currentUser ? currentUser.email : null;
+}
+
+function resetConfigDefaults(){
+  ORIGENS = ['Prospecção Ativa','Indicação','Redes Sociais','Indicação de Contador'];
+  NICHOS = [];
+}
+
+/* Cria/atualiza um registro em /directory/{uid} com o e-mail do usuário logado.
+   O SDK do Firebase no navegador não tem como listar todos os usuários do
+   Authentication (isso só existe no Admin SDK, em servidor) — então mantemos
+   esse diretório próprio no Firestore, alimentado a cada login, e é dele que
+   o seletor do admin lê a lista de usuários. */
+async function registerInDirectory(uid, email){
+  if(!uid || !email) return;
+  try{ await db.collection('directory').doc(uid).set({email:email, updatedAt:new Date().toISOString()}, {merge:true}); }
+  catch(e){ console.error(e); }
+}
+
+async function loadDirectory(){
+  if(!isAdmin) { directoryUsers = []; return; }
+  try{
+    const snap = await db.collection('directory').get();
+    const list = [];
+    snap.forEach(doc=>{
+      const data = doc.data();
+      if(data && data.email && data.email.toLowerCase()!==ADMIN_EMAIL.toLowerCase()){
+        list.push({uid:doc.id, email:data.email, status: data.status || 'ativo'});
+      }
+    });
+    list.sort((a,b)=>a.email.localeCompare(b.email));
+    directoryUsers = list;
+  }catch(e){ console.error(e); directoryUsers = []; }
+}
+
+async function startImpersonation(uid){
+  if(!isAdmin || !uid) return;
+  const target = directoryUsers.find(u=>u.uid===uid);
+  if(!target) return;
+  impersonatedUser = target;
+  resetConfigDefaults();
+  renderAdminBar();
+  await loadSettings();
+  await loadCompaniesFromFirestore();
+  showToast('Simulando a visão de '+target.email+'.');
+}
+
+function stopImpersonation(){
+  impersonatedUser = null;
+  resetConfigDefaults();
+  renderAdminBar();
+  loadSettings().then(loadCompaniesFromFirestore);
+  showToast('Você voltou para a sua própria visão de administrador.');
+}
+
+function renderAdminBar(){
+  const el = document.getElementById('adminBar');
+  if(!el) return;
+  if(impersonatedUser){
+    el.className = 'admin-bar impersonate-banner';
+    el.style.display = 'flex';
+    el.innerHTML = `<span>⚠️ Simulando visão do usuário: <strong>${escapeHtml(impersonatedUser.email)}</strong> — tudo que for cadastrado ou importado agora vai para a conta dele(a).</span>
+      <button type="button" onclick="stopImpersonation()">Sair do Modo Simulação</button>`;
+  } else if(isAdmin){
+    el.className = 'admin-bar admin-select-bar';
+    el.style.display = 'flex';
+    el.innerHTML = `<span>Modo Administrador —</span>
+      <select id="adminUserSelect">
+        <option value="">Ver como... (minha própria conta)</option>
+        ${directoryUsers.map(u=>`<option value="${escapeAttr(u.uid)}">${escapeHtml(u.email)}</option>`).join('')}
+      </select>
+      <button type="button" onclick="openManageUsersModal()" style="margin-left:auto;">Gerenciar Usuários</button>
+      ${directoryUsers.length===0?'<span style="opacity:.7;">Nenhum usuário no diretório ainda — cada cliente precisa fazer login pelo menos uma vez.</span>':''}`;
+    const sel = document.getElementById('adminUserSelect');
+    if(sel) sel.onchange = (e)=>{ if(e.target.value) startImpersonation(e.target.value); };
+  } else {
+    el.style.display = 'none';
+    el.innerHTML = '';
+  }
+}
+
+function openManageUsersModal() {
+  const overlay = document.getElementById('overlay');
+  const modal = document.getElementById('modal');
+  modal.innerHTML = `
+    <div class="modal-head">
+      <h2>Gerenciar Usuários</h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="tab-content" style="max-height: 400px; overflow-y: auto; padding: 20px 24px;">
+      <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+          <tr>
+            <th style="text-align: left; padding: 10px; border-bottom: 1px solid var(--border);">Usuário</th>
+            <th style="text-align: right; padding: 10px; border-bottom: 1px solid var(--border);">Ação</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${directoryUsers.map(u => `
+            <tr>
+              <td style="padding: 10px; border-bottom: 1px solid var(--border);">${escapeHtml(u.email)}</td>
+              <td style="padding: 10px; border-bottom: 1px solid var(--border); text-align: right;">
+                <button class="btn btn-sm ${u.status === 'suspenso' ? 'btn-danger' : 'btn-primary'}" onclick="toggleUserStatus('${u.uid}', '${u.status || 'ativo'}')">
+                  ${u.status === 'suspenso' ? 'Suspenso' : 'Ativo'}
+                </button>
+              </td>
+            </tr>
+          `).join('')}
+          ${directoryUsers.length === 0 ? '<tr><td colspan="2" style="text-align:center; padding: 20px; color: var(--muted);">Nenhum usuário encontrado.</td></tr>' : ''}
+        </tbody>
+      </table>
+    </div>
+  `;
+  overlay.classList.add('open');
+}
+
+async function toggleUserStatus(uid, currentStatus) {
+  if(!isAdmin) return;
+  const newStatus = currentStatus === 'suspenso' ? 'ativo' : 'suspenso';
+  try {
+    await db.collection('directory').doc(uid).set({ status: newStatus }, { merge: true });
+    await loadDirectory();
+    openManageUsersModal(); 
+    showToast('Status atualizado com sucesso.');
+  } catch(e) {
+    console.error(e);
+    showToast('Erro ao atualizar status.');
+  }
+}
+
 
 const versionLabelEl = document.getElementById('versionLabel');
 if(versionLabelEl) versionLabelEl.textContent = 'Versão ' + APP_VERSION;
@@ -114,16 +395,47 @@ auth.onAuthStateChanged(async (user)=>{
   const loginScreen = document.getElementById('loginScreen');
   const appEl = document.getElementById('app');
   const btn = document.getElementById('loginSubmitBtn');
+  const suspendedScreen = document.getElementById('suspendedScreen');
+  
   if(user){
     loginScreen.style.display = 'none';
+    if(suspendedScreen) suspendedScreen.style.display = 'none';
+    
+    // update directory BEFORE reading status, so new users get added
+    await registerInDirectory(user.uid, user.email);
+
+    // Descobrimos se é o admin ANTES de checar suspensão, para nunca bloquear
+    // o próprio admin (evita ele se trancar fora por engano).
+    isAdmin = (user.email||'').toLowerCase() === ADMIN_EMAIL.toLowerCase();
+
+    // block if suspended — não se aplica ao admin
+    if(!isAdmin){
+      const docSnap = await db.collection('directory').doc(user.uid).get();
+      const data = docSnap.exists ? docSnap.data() : {};
+      if(data.status === 'suspenso') {
+        if(suspendedScreen) suspendedScreen.style.display = 'flex';
+        appEl.classList.remove('ready');
+        return;
+      }
+    }
+    
     appEl.classList.add('ready');
     const label = document.getElementById('userEmailLabel');
     if(label) label.textContent = user.email || '';
     if(btn){ btn.disabled = false; btn.textContent = authMode==='signup' ? 'Criar conta' : 'Entrar'; }
+    impersonatedUser = null;
+    if(isAdmin) await loadDirectory();
+    renderAdminBar();
+    await loadSettings();
     await loadCompaniesFromFirestore();
   } else {
+    isAdmin = false;
+    impersonatedUser = null;
+    directoryUsers = [];
+    renderAdminBar();
     loginScreen.style.display = 'flex';
     appEl.classList.remove('ready');
+    if(suspendedScreen) suspendedScreen.style.display = 'none';
   }
 });
 
@@ -139,13 +451,150 @@ let filterPrio = '';
 let filterNicho = '';
 let filterCidade = '';
 let filterProduto = '';
+let filterSemAcao = false;
+let selectedForSchedule = new Set();
 
-const STATUS_OPTS = ['Lead','Contato Feito','Diagnóstico','Proposta Enviada','Negociação','Fechado Ganho','Fechado Perdido','Cliente Ativo'];
-const STATUS_CLASS = {'Lead':'pill-lead','Contato Feito':'pill-contato','Diagnóstico':'pill-diagnostico','Proposta Enviada':'pill-proposta','Negociação':'pill-negociacao','Fechado Ganho':'pill-ganho','Fechado Perdido':'pill-perdido','Cliente Ativo':'pill-ativo'};
+/* Status da Empresa (v1.18): lista FIXA — não é mais configurável pelo
+   usuário (sem criar/editar/excluir opções). Qualquer alteração aqui
+   precisa vir acompanhada de ajuste no mapeamento de migração abaixo. */
+const STATUS_OPTS = ['Prospectando','Em Negociação','Cliente','Arquivado'];
+const STATUS_CLASS = {'Prospectando':'pill-prospectando','Em Negociação':'pill-negociacao','Cliente':'pill-cliente','Arquivado':'pill-arquivado'};
+
+/* Mapeamento de migração dos status antigos (versões ≤1.17) para os
+   4 status fixos da v1.18. Qualquer status não mapeado cai em
+   "Prospectando" (fallback). */
+const STATUS_MIGRATION_MAP = {
+  'Lead':'Prospectando',
+  'Contato Feito':'Prospectando',
+  'Diagnóstico':'Prospectando',
+  'Proposta Enviada':'Em Negociação',
+  'Negociação':'Em Negociação',
+  'Fechado Ganho':'Cliente',
+  'Cliente Ativo':'Cliente',
+  'Fechado Perdido':'Arquivado'
+};
+function migrateStatusValue(old){
+  if(STATUS_OPTS.includes(old)) return old; // já está em um dos 4 status atuais
+  return STATUS_MIGRATION_MAP[old] || 'Prospectando';
+}
 const PRODUTOS = ['Perfil Google (GBP)','Criação de Site','SEO','Planejamento Estratégico'];
 const TIPOS_PROSPECCAO = ['Ligação','WhatsApp','E-mail','Visita','Redes Sociais'];
-const RESULTADOS = ['Sem resposta','Interessado','Não interessado','Reagendado','Proposta solicitada','Fechado'];
-const ORIGENS = ['Prospecção Ativa','Indicação','Redes Sociais','Indicação de Contador','Outro'];
+const RESULTADOS = ['Sem resposta','Interessado','Não interessado','Reagendado','Proposta solicitada','Fechado','Telefone Errado'];
+const STATUS_CONTATO_OPTS = ['Pendente','Concluído','Cancelado'];
+const STATUS_CONTATO_CLASS = {'Pendente':'sc-pendente','Concluído':'sc-concluido','Cancelado':'sc-cancelado'};
+let ORIGENS = ['Prospecção Ativa','Indicação','Redes Sociais','Indicação de Contador'];
+let NICHOS = [];
+const GBP_NIVEIS = ['Nível 1','Nível 2','Nível 3'];
+
+function sortAlpha(arr){ return [...arr].sort((a,b)=>a.localeCompare(b,'pt-BR')); }
+
+/* ---------------- CONFIGURAÇÕES PERSONALIZADAS (Nicho / Origem do Lead / Status no Funil) ---------------- */
+async function loadSettings(){
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo) return;
+  try{
+    const snap = await db.collection('users').doc(uidAlvo).collection('settings').doc('leadOrigins').get();
+    if(snap.exists && Array.isArray(snap.data().list) && snap.data().list.length) ORIGENS = snap.data().list;
+  }catch(e){ console.error(e); }
+  try{
+    const snap3 = await db.collection('users').doc(uidAlvo).collection('settings').doc('nichoOptions').get();
+    if(snap3.exists && Array.isArray(snap3.data().list)) NICHOS = snap3.data().list;
+  }catch(e){ console.error(e); }
+}
+async function saveOrigens(){
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo) return;
+  try{ await db.collection('users').doc(uidAlvo).collection('settings').doc('leadOrigins').set({list: ORIGENS}); }
+  catch(e){ console.error(e); showToast('Erro ao salvar origens no Firestore.'); }
+}
+async function saveNichos(){
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo) return;
+  try{ await db.collection('users').doc(uidAlvo).collection('settings').doc('nichoOptions').set({list: NICHOS}); }
+  catch(e){ console.error(e); showToast('Erro ao salvar nichos no Firestore.'); }
+}
+
+/* ---------------- COMBO PADRÃO (lista com seleção + "✕" para excluir) ----------------
+   Usado no campo Nicho (texto livre) e Origem do Lead. O Status no Funil
+   NÃO usa mais esse combo a partir da v1.18 — vira um <select> fixo,
+   sem opção de criar/editar/excluir (ver paneBasico). */
+let openCombo = null; // 'nicho' | 'origem' | null
+
+const COMBO_CONFIG = {
+  nicho:  { field:'nicho',       freeText:true,  sort:true,  getList:()=>NICHOS,  setList:(v)=>{NICHOS=v;},  save:saveNichos },
+  origem: { field:'origemLead',  freeText:false, sort:true,  getList:()=>ORIGENS, setList:(v)=>{ORIGENS=v;}, save:saveOrigens, extraFixed:'Outro' },
+};
+
+function toggleCombo(key){
+  captureFormIntoDraft();
+  openCombo = (openCombo===key) ? null : key;
+  rerenderModalPreserveScroll();
+}
+
+function selectComboValue(key, value){
+  captureFormIntoDraft();
+  const cfg = COMBO_CONFIG[key];
+  window.__draft[cfg.field] = value;
+  openCombo = null;
+  renderModal();
+}
+
+function addComboOption(key){
+  const cfg = COMBO_CONFIG[key];
+  const input = document.getElementById('combo-add-'+key);
+  const val = input.value.trim();
+  if(!val) return;
+  const list = cfg.getList();
+  if(list.some(o=>o.toLowerCase()===val.toLowerCase())){ showToast('Essa opção já existe.'); return; }
+  const newList = cfg.sort ? sortAlpha([...list, val]) : [...list, val];
+  cfg.setList(newList);
+  cfg.save();
+  captureFormIntoDraft();
+  if(!cfg.freeText) window.__draft[cfg.field] = val; // status/origem: já seleciona o recém-criado
+  renderModal();
+  showToast('Opção adicionada.');
+}
+
+function deleteComboOption(evt, key, value){
+  evt.stopPropagation();
+  if(!confirm('Excluir "'+value+'" da lista de opções? Empresas que já usam esse valor continuam com ele salvo, mas ele some das sugestões.')) return;
+  const cfg = COMBO_CONFIG[key];
+  cfg.setList(cfg.getList().filter(o=>o!==value));
+  cfg.save();
+  rerenderModalPreserveScroll();
+}
+
+function comboField(key, label, currentValue){
+  const cfg = COMBO_CONFIG[key];
+  const list = cfg.sort ? sortAlpha(cfg.getList()) : cfg.getList();
+  const isOpen = openCombo===key;
+  return `<div class="field">
+    <label>${label}</label>
+    <div class="combo-wrap">
+      <div class="combo-input-row">
+        <input type="text" data-f="${cfg.field}" value="${escapeAttr(currentValue)}" ${cfg.freeText?'':'readonly'} placeholder="${cfg.freeText?'Digite ou selecione...':'Selecione...'}" autocomplete="off" onclick="${cfg.freeText?'':`toggleCombo('${key}')`}">
+        <button type="button" class="combo-arrow-btn" onclick="toggleCombo('${key}')" title="Ver opções">▾</button>
+      </div>
+      ${isOpen?`<div class="combo-dropdown">
+        <div class="combo-list">
+          ${list.length===0?'<div class="combo-empty">Nenhuma opção cadastrada ainda.</div>':list.map(o=>`
+            <div class="combo-item">
+              <span class="combo-item-text" onclick="selectComboValue('${key}','${escapeAttr(o).replace(/'/g,"\\'")}')">${escapeHtml(o)}</span>
+              <button type="button" class="combo-item-del" onclick="deleteComboOption(event,'${key}','${escapeAttr(o).replace(/'/g,"\\'")}')" title="Excluir da lista">✕</button>
+            </div>`).join('')}
+          ${cfg.extraFixed?`
+            <div class="combo-item">
+              <span class="combo-item-text" onclick="selectComboValue('${key}','${cfg.extraFixed}')">${cfg.extraFixed}</span>
+            </div>`:''}
+        </div>
+        <div class="combo-add-row">
+          <input type="text" id="combo-add-${key}" placeholder="Adicionar novo...">
+          <button type="button" class="btn btn-sm btn-primary" onclick="addComboOption('${key}')">+ Adicionar</button>
+        </div>
+      </div>`:''}
+    </div>
+  </div>`;
+}
 
 /* ---------------- RELATÓRIOS (charts) ---------------- */
 let reportPeriod = '30';       // '7' | '30' | 'month' | 'year' | 'all'
@@ -161,8 +610,9 @@ function getAllHistoricoFlat(){
 
 function inPeriod(dateStr, preset){
   if(!dateStr) return false;
-  const d = new Date(dateStr+'T00:00:00');
+  const d = new Date(datePartOf(dateStr)+'T00:00:00');
   const today = new Date(); today.setHours(0,0,0,0);
+  if(preset==='hoje'){ return d.getTime()===today.getTime(); }
   if(preset==='7'){ const from=new Date(today); from.setDate(from.getDate()-6); return d>=from && d<=today; }
   if(preset==='30'){ const from=new Date(today); from.setDate(from.getDate()-29); return d>=from && d<=today; }
   if(preset==='month'){ return d.getFullYear()===today.getFullYear() && d.getMonth()===today.getMonth(); }
@@ -171,18 +621,19 @@ function inPeriod(dateStr, preset){
 }
 
 function getWeekStartStr(dateStr){
-  const d = new Date(dateStr+'T00:00:00');
+  const d = new Date(datePartOf(dateStr)+'T00:00:00');
   const day = d.getDay();
   const diff = (day===0?-6:1-day);
   d.setDate(d.getDate()+diff);
-  return d.toISOString().slice(0,10);
+  return localDateStr(d);
 }
-function toDateStr(d){ return d.toISOString().slice(0,10); }
+function toDateStr(d){ return localDateStr(d); }
 
 function bucketKeyOf(dateStr, granularity){
-  if(granularity==='day') return dateStr;
-  if(granularity==='week') return getWeekStartStr(dateStr);
-  return dateStr.slice(0,7);
+  const datePart = datePartOf(dateStr);
+  if(granularity==='day') return datePart;
+  if(granularity==='week') return getWeekStartStr(datePart);
+  return datePart.slice(0,7);
 }
 const MESES_ABREV = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 function bucketLabelOf(key, granularity){
@@ -195,13 +646,14 @@ function bucketLabelOf(key, granularity){
 function periodRange(preset, list){
   const today = new Date(); today.setHours(0,0,0,0);
   let start, end=new Date(today);
-  if(preset==='7'){ start=new Date(today); start.setDate(start.getDate()-6); }
+  if(preset==='hoje'){ start=new Date(today); }
+  else if(preset==='7'){ start=new Date(today); start.setDate(start.getDate()-6); }
   else if(preset==='30'){ start=new Date(today); start.setDate(start.getDate()-29); }
   else if(preset==='month'){ start=new Date(today.getFullYear(), today.getMonth(), 1); }
   else if(preset==='year'){ start=new Date(today.getFullYear(), 0, 1); }
   else {
     if(list.length===0){ start=new Date(today); } else {
-      const dates = list.map(h=>h.data).filter(Boolean).sort();
+      const dates = list.map(h=>datePartOf(h.data)).filter(Boolean).sort();
       start = dates.length ? new Date(dates[0]+'T00:00:00') : new Date(today);
     }
   }
@@ -308,7 +760,7 @@ function renderRelatorios(){
   const total = flatAll.length;
   const interessados = flatAll.filter(h=>['Interessado','Proposta solicitada','Fechado'].includes(h.resultado)).length;
   const taxa = total ? Math.round(interessados/total*100) : 0;
-  const periodLabel = {'7':'Últimos 7 dias','30':'Últimos 30 dias','month':'Este mês','year':'Este ano','all':'Todo o período'}[reportPeriod];
+  const periodLabel = {'hoje':'Hoje','7':'Últimos 7 dias','30':'Últimos 30 dias','month':'Este mês','year':'Este ano','all':'Todo o período'}[reportPeriod];
 
   return `
   <div class="topbar">
@@ -316,7 +768,7 @@ function renderRelatorios(){
   </div>
   <div class="report-controls">
     <div class="seg" id="periodSeg">
-      ${[['7','7 dias'],['30','30 dias'],['month','Este mês'],['year','Este ano'],['all','Tudo']].map(([v,l])=>`<button data-period="${v}" class="${reportPeriod===v?'active':''}">${l}</button>`).join('')}
+      ${[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['month','Este mês'],['year','Este ano'],['all','Tudo']].map(([v,l])=>`<button data-period="${v}" class="${reportPeriod===v?'active':''}">${l}</button>`).join('')}
     </div>
     <div class="seg" id="granSeg">
       ${[['day','Dia'],['week','Semana'],['month','Mês']].map(([v,l])=>`<button data-gran="${v}" class="${reportGranularity===v?'active':''}">${l}</button>`).join('')}
@@ -398,8 +850,8 @@ const IMPORT_FIELDS = [
     {key:'gbp.notaMedia',label:'Nota Média'},
     {key:'gbp.qtdFotos',label:'Qtd. de Fotos'},
     {key:'gbp.ultimaAtualizacaoFotos',label:'Última Atualização de Fotos'},
-    {key:'gbp.concorrentes',label:'Concorrentes Diretos'},
-    {key:'gbp.posicaoConcorrentes',label:'Posição dos Concorrentes'},
+    {key:'gbp.concorrentes',label:'Posição/Concorrentes Diretos'},
+    {key:'gbp.observacoes',label:'Observações (GBP)'},
   ]},
   {group:'Site / SEO', items:[
     {key:'site.temSite',label:'Já tem site?'},
@@ -408,11 +860,18 @@ const IMPORT_FIELDS = [
     {key:'site.velocidade',label:'Velocidade do Site'},
     {key:'site.otimizadoSeo',label:'Otimizado p/ SEO?'},
     {key:'site.palavrasChave',label:'Palavras-chave Alvo'},
+    {key:'site.observacoes',label:'Observações (Site/SEO)'},
   ]},
   {group:'Comercial', items:[
     {key:'comercial.produtos',label:'Produtos de Interesse'},
-    {key:'comercial.valorProposta',label:'Valor da Proposta'},
-    {key:'comercial.valorMensalidade',label:'Valor da Mensalidade'},
+    {key:'comercial.precos.gbp.nivel',label:'GBP — Nível do Serviço'},
+    {key:'comercial.precos.gbp.valor',label:'GBP — Valor de Entrada/Único'},
+    {key:'comercial.precos.gbp.mensalidade',label:'GBP — Mensalidade'},
+    {key:'comercial.precos.site.valor',label:'Site — Valor'},
+    {key:'comercial.precos.site.mensalidade',label:'Site — Mensalidade'},
+    {key:'comercial.precos.seo.valor',label:'SEO — Valor'},
+    {key:'comercial.precos.seo.mensalidade',label:'SEO — Mensalidade'},
+    {key:'comercial.precos.planejamento.valor',label:'Planejamento — Valor'},
     {key:'comercial.dataProposta',label:'Data da Proposta'},
     {key:'comercial.statusProposta',label:'Status da Proposta'},
     {key:'comercial.formaPagamento',label:'Forma de Pagamento'},
@@ -454,17 +913,24 @@ const IMPORT_ALIASES = {
   'gbp.notaMedia':['nota media no google','nota media','nota'],
   'gbp.qtdFotos':['quantidade de fotos','qtd fotos','fotos'],
   'gbp.ultimaAtualizacaoFotos':['ultima atualizacao fotos','ultima atualizacao'],
-  'gbp.concorrentes':['concorrentes diretos','concorrentes'],
-  'gbp.posicaoConcorrentes':['posicao dos concorrentes','posicao concorrentes'],
+  'gbp.concorrentes':['concorrentes diretos','concorrentes','posicao dos concorrentes','posicao concorrentes','posicao concorrentes diretos'],
+  'gbp.observacoes':['observacoes gbp','observacoes google','obs gbp'],
   'site.temSite':['tem site','possui site'],
   'site.responsivo':['responsivo','mobile'],
   'site.ssl':['ssl','https'],
   'site.velocidade':['velocidade do site','velocidade'],
   'site.otimizadoSeo':['otimizado para seo','otimizado seo','seo'],
   'site.palavrasChave':['palavras chave alvo','palavras chave'],
+  'site.observacoes':['observacoes site','observacoes seo','obs site'],
   'comercial.produtos':['produto de interesse','pacote de interesse','produtos','pacote'],
-  'comercial.valorProposta':['valor da proposta','valor proposta'],
-  'comercial.valorMensalidade':['valor da mensalidade','valor mensalidade','mensalidade'],
+  'comercial.precos.gbp.nivel':['nivel gbp','nivel do servico gbp','nivel do servico'],
+  'comercial.precos.gbp.valor':['valor gbp','valor de entrada gbp','gbp valor'],
+  'comercial.precos.gbp.mensalidade':['mensalidade gbp','gbp mensalidade'],
+  'comercial.precos.site.valor':['valor site','valor criacao de site'],
+  'comercial.precos.site.mensalidade':['mensalidade site'],
+  'comercial.precos.seo.valor':['valor seo'],
+  'comercial.precos.seo.mensalidade':['mensalidade seo'],
+  'comercial.precos.planejamento.valor':['valor planejamento','valor planejamento estrategico'],
   'comercial.dataProposta':['data da proposta enviada','data da proposta','data proposta'],
   'comercial.statusProposta':['status da proposta','status proposta'],
   'comercial.formaPagamento':['forma de pagamento','forma pagamento'],
@@ -555,7 +1021,7 @@ async function confirmImport(){
     if(!obj.arquivoOrigem){
       obj.arquivoOrigem = (importState.fileName||'').replace(/\.(xlsx|xls|csv)$/i,'');
     }
-    if(!obj.statusFunil || !STATUS_OPTS.includes(obj.statusFunil)) obj.statusFunil = 'Lead';
+    if(!obj.statusFunil || !STATUS_OPTS.includes(obj.statusFunil)) obj.statusFunil = 'Prospectando';
     if(!obj.prioridade || !['Alta','Média','Baixa'].includes(obj.prioridade)) obj.prioridade = 'Média';
     if(skipDup && companies.some(c=>c.nome.trim().toLowerCase()===obj.nome.trim().toLowerCase())){ skipped++; return; }
     companies.push(obj);
@@ -565,6 +1031,12 @@ async function confirmImport(){
   importState = { headers:[], rows:[], mapping:{}, fileName:'', showPreview:false };
   currentView = 'empresas';
   render();
+  const novosNichos = newOnes.map(c=>c.nicho).filter(Boolean).filter(n=>!NICHOS.some(existing=>existing.toLowerCase()===n.toLowerCase()));
+  if(novosNichos.length){
+    const uniqueNovos = [...new Set(novosNichos.map(n=>n.trim()))];
+    NICHOS = sortAlpha([...NICHOS, ...uniqueNovos]);
+    saveNichos();
+  }
   showToast(`Enviando ${created} empresa(s) para o Firestore...`);
   await saveCompaniesBatch(newOnes);
   let msg = `${created} empresa${created===1?'':'s'} importada${created===1?'':'s'}.`;
@@ -573,19 +1045,57 @@ async function confirmImport(){
   showToast(msg);
 }
 
-async function loadCompaniesFromFirestore(){
-  if(!currentUser) return;
+/* ---------------- MIGRAÇÃO DE STATUS (v1.18) ----------------
+   Converte os status antigos (Lead, Contato Feito, etc.) para os 4 novos
+   status fixos, apenas na primeira vez que cada usuário abrir o sistema
+   nesta versão. Um documento-flag em settings/statusMigrationV118 garante
+   que a migração roda uma única vez por usuário (inclusive contas
+   simuladas pelo admin, já que cada uma tem sua própria flag). Não exclui
+   empresas, não altera nenhum outro campo — só statusFunil. */
+async function migrateStatusFunilOnce(uidAlvo, list){
+  if(!uidAlvo) return;
+  const flagRef = db.collection('users').doc(uidAlvo).collection('settings').doc('statusMigrationV118');
   try{
-    const colRef = db.collection('users').doc(currentUser.uid).collection('companies');
+    const flagSnap = await flagRef.get();
+    if(flagSnap.exists) return; // já migrado antes — não roda de novo
+  }catch(e){ console.error(e); return; }
+
+  const changed = [];
+  list.forEach(c=>{
+    const novoStatus = migrateStatusValue(c.statusFunil);
+    if(novoStatus !== c.statusFunil){
+      c.statusFunil = novoStatus;
+      changed.push(c);
+    }
+  });
+
+  try{
+    if(changed.length) await saveCompaniesBatch(changed);
+    await flagRef.set({done:true, migratedAt:new Date().toISOString(), count:changed.length});
+  }catch(e){ console.error(e); }
+
+  console.log(`[Migração v1.18] ${changed.length} empresa(s) migrada(s) para os novos status.`);
+}
+
+async function loadCompaniesFromFirestore(){
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo) return;
+  try{
+    const colRef = db.collection('users').doc(uidAlvo).collection('companies');
     const snap = await colRef.get();
     const list = [];
     snap.forEach(docSnap=>{
       const data = docSnap.data();
       data.id = docSnap.id; // garante que o id local bate com o id do documento
-      list.push(data);
+      list.push(normalizeCompany(data));
     });
+    await migrateStatusFunilOnce(uidAlvo, list);
     list.sort((a,b)=> (b.createdAt||'').localeCompare(a.createdAt||''));
     companies = list;
+    if(NICHOS.length===0){
+      const bootstrap = sortAlpha(getDistinct('nicho'));
+      if(bootstrap.length){ NICHOS = bootstrap; saveNichos(); }
+    }
   }catch(e){
     console.error(e);
     showToast('Não foi possível carregar os dados do Firestore.');
@@ -595,9 +1105,10 @@ async function loadCompaniesFromFirestore(){
 }
 
 async function saveCompanyDoc(company){
-  if(!currentUser) return;
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo) return;
   try{
-    const ref = db.collection('users').doc(currentUser.uid).collection('companies').doc(company.id);
+    const ref = db.collection('users').doc(uidAlvo).collection('companies').doc(company.id);
     await ref.set(company);
   }catch(e){
     console.error(e);
@@ -606,9 +1117,10 @@ async function saveCompanyDoc(company){
 }
 
 async function deleteCompanyDoc(id){
-  if(!currentUser) return;
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo) return;
   try{
-    const ref = db.collection('users').doc(currentUser.uid).collection('companies').doc(id);
+    const ref = db.collection('users').doc(uidAlvo).collection('companies').doc(id);
     await ref.delete();
   }catch(e){
     console.error(e);
@@ -617,13 +1129,14 @@ async function deleteCompanyDoc(id){
 }
 
 async function saveCompaniesBatch(list){
-  if(!currentUser || list.length===0) return;
+  const uidAlvo = effectiveUid();
+  if(!uidAlvo || list.length===0) return;
   try{
     const chunkSize = 400;
     for(let i=0;i<list.length;i+=chunkSize){
       const chunk = list.slice(i, i+chunkSize);
       const batch = db.batch();
-      const colRef = db.collection('users').doc(currentUser.uid).collection('companies');
+      const colRef = db.collection('users').doc(uidAlvo).collection('companies');
       chunk.forEach(company=>{
         batch.set(colRef.doc(company.id), company);
       });
@@ -649,35 +1162,133 @@ function emptyCompany(){
     nome:'', nicho:'', cidade:'', estado:'', tel1:'', tel2:'', tel3:'',
     whatsapp:'', email:'', siteAtual:'', linkGoogle:'', linkInstagram:'', linkFacebook:'',
     origemLead:'', origemLeadOutro:'', arquivoOrigem:'', porte:'', prioridade:'Média',
-    decisorNome:'', decisorCargo:'', decisorTel:'', decisorWhats:'', decisorEmail:'', melhorHorario:'',
-    statusFunil:'Lead',
-    gbp:{reivindicado:'', posicaoAtual:'', palavraChave:'', qtdAvaliacoes:'', notaMedia:'', qtdFotos:'', ultimaAtualizacaoFotos:'', categoriaPrincipal:'', concorrentes:'', posicaoConcorrentes:'', volumeBuscas:''},
-    site:{temSite:'', responsivo:'', ssl:'', velocidade:'', otimizadoSeo:'', palavrasChave:''},
-    comercial:{produtos:[], valorProposta:'', valorMensalidade:'', dataProposta:'', statusProposta:'', formaPagamento:'', dataFechamento:''},
+    decisorNome:'', decisorCargo:'', decisorTel:'', decisorWhats:'', decisorEmail:'', melhorHorario:'', observacoesContato:'',
+    statusFunil:'Prospectando',
+    gbp:{reivindicado:'', posicaoAtual:'', palavraChave:'', qtdAvaliacoes:'', notaMedia:'', qtdFotos:'', ultimaAtualizacaoFotos:'', categoriaPrincipal:'', concorrentes:'', volumeBuscas:'', observacoes:''},
+    site:{temSite:'', responsivo:'', ssl:'', velocidade:'', otimizadoSeo:'', palavrasChave:'', observacoes:''},
+    comercial:{
+      produtos:[],
+      precos:{
+        gbp:{nivel:'', valor:'', mensalidade:''},
+        site:{valor:'', mensalidade:''},
+        seo:{valor:'', mensalidade:''},
+        planejamento:{valor:''}
+      },
+      dataProposta:'', statusProposta:'', formaPagamento:'', dataFechamento:''
+    },
     historico: []
   };
 }
 
+/* Preenche, em qualquer empresa vinda do Firestore (mesmo cadastrada em
+   versões antigas do sistema, antes de campos como "precos" existirem),
+   toda a estrutura que as telas atuais esperam encontrar — sem isso,
+   abrir uma empresa "antiga" quebrava silenciosamente porque o código
+   tentava ler, por exemplo, comercial.precos.gbp.nivel e esse caminho
+   nem existia no documento salvo. */
+function normalizeCompany(raw){
+  raw = raw || {};
+  const base = emptyCompany();
+  const merged = Object.assign({}, base, raw);
+  merged.gbp = Object.assign({}, base.gbp, raw.gbp||{});
+  merged.site = Object.assign({}, base.site, raw.site||{});
+  const rawComercial = raw.comercial || {};
+  const rawPrecos = rawComercial.precos || {};
+  merged.comercial = Object.assign({}, base.comercial, rawComercial);
+  merged.comercial.produtos = Array.isArray(rawComercial.produtos) ? rawComercial.produtos : [];
+  merged.comercial.precos = {
+    gbp: Object.assign({}, base.comercial.precos.gbp, rawPrecos.gbp||{}),
+    site: Object.assign({}, base.comercial.precos.site, rawPrecos.site||{}),
+    seo: Object.assign({}, base.comercial.precos.seo, rawPrecos.seo||{}),
+    planejamento: Object.assign({}, base.comercial.precos.planejamento, rawPrecos.planejamento||{}),
+  };
+  merged.historico = Array.isArray(raw.historico) ? raw.historico : [];
+  merged.id = raw.id || base.id;
+  merged.createdAt = raw.createdAt || base.createdAt;
+  return merged;
+}
+
+
+/* dateStr pode vir só com data ("YYYY-MM-DD") ou com data+hora
+   ("YYYY-MM-DDTHH:MM", formato do input datetime-local). datePartOf
+   sempre devolve só a parte "YYYY-MM-DD", pra cálculos de dia. */
+function datePartOf(dateStr){ return dateStr ? dateStr.slice(0,10) : dateStr; }
+function timePartOf(dateStr){ return (dateStr && dateStr.length>10) ? dateStr.slice(11,16) : ''; }
+
 function daysDiff(dateStr){
+  if(!dateStr) return 0;
   const today = new Date(); today.setHours(0,0,0,0);
-  const d = new Date(dateStr+'T00:00:00');
+  const d = new Date(datePartOf(dateStr)+'T00:00:00');
   return Math.round((d-today)/86400000);
 }
 
 function fmtDate(dateStr){
   if(!dateStr) return '—';
-  const [y,m,d] = dateStr.split('-');
+  const [y,m,d] = datePartOf(dateStr).split('-');
   return `${d}/${m}/${y}`;
+}
+
+/* Formata data+hora no padrão "20/07/2026 - 14:30". Se não houver hora
+   registrada (registros antigos, só com data), mostra só a data. */
+function fmtDateTime(dateStr){
+  if(!dateStr) return '—';
+  const time = timePartOf(dateStr);
+  return time ? `${fmtDate(dateStr)} - ${time}` : fmtDate(dateStr);
+}
+
+/* Registros antigos guardavam só "YYYY-MM-DD" (sem hora). Um input
+   datetime-local não aceita esse formato como value, então completamos
+   com "T00:00" só para exibir/editar — sem isso, o campo apareceria em
+   branco e um "Salvar" sem alterações apagaria a data por engano. */
+function toDateTimeLocalValue(str){
+  if(!str) return '';
+  return str.length<=10 ? str+'T00:00' : str;
+}
+
+/* Valor padrão (agora, no fuso local) para os campos datetime-local. */
+function nowLocalDateTimeStr(){
+  const d = new Date();
+  const pad = n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/* Data (YYYY-MM-DD) no fuso horário LOCAL do usuário — nunca usar
+   toISOString() pra isso, porque toISOString() converte pra UTC e,
+   pra fusos negativos (Brasil, por exemplo), pode devolver "amanhã"
+   dependendo da hora do dia, fazendo "hoje" nunca bater com nada. */
+function localDateStr(d){
+  d = d || new Date();
+  const pad = n=>String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+/* Registro de histórico mais recente de uma empresa, pela Data do
+   Contato (mais novo primeiro). */
+function latestHistoricoOf(c){
+  if(!c.historico || !c.historico.length) return null;
+  return c.historico.slice().sort((a,b)=> (b.data||'').localeCompare(a.data||''))[0];
+}
+
+/* Só o histórico MAIS RECENTE de cada empresa conta como "ação pendente"
+   pros cartões de indicadores e pros tickets do Painel. Se esse último
+   contato não tiver Data da Próxima Ação (ou já estiver marcado como
+   Concluído/Cancelado), a empresa simplesmente não aparece — mesmo que
+   um contato mais antigo, já superado, ainda tivesse uma ação marcada
+   como pendente. Isso evita a mesma empresa aparecer em vários cartões
+   de dias diferentes por causa de históricos antigos. */
+function getCompanyPendingAction(c){
+  const h = latestHistoricoOf(c);
+  if(!h || !h.dataProximaAcao) return null;
+  const status = h.statusProximaAcao || 'Pendente';
+  if(status!=='Pendente') return null;
+  return { companyId:c.id, companyName:c.nome, historicoId:h.id, action:h.proximaAcao, date:h.dataProximaAcao, produtos: (c.comercial && c.comercial.produtos) || [] };
 }
 
 function allPendingActions(){
   const list = [];
   companies.forEach(c=>{
-    c.historico.forEach(h=>{
-      if(h.dataProximaAcao){
-        list.push({companyId:c.id, companyName:c.nome, action:h.proximaAcao, date:h.dataProximaAcao, produtos: (c.comercial && c.comercial.produtos) || []});
-      }
-    });
+    const p = getCompanyPendingAction(c);
+    if(p) list.push(p);
   });
   list.sort((a,b)=> a.date.localeCompare(b.date));
   return list;
@@ -785,11 +1396,12 @@ function applyCompanyFilters(list){
     const matchNicho = !filterNicho || c.nicho===filterNicho;
     const matchCidade = !filterCidade || c.cidade===filterCidade;
     const matchProduto = !filterProduto || ((c.comercial && c.comercial.produtos)||[]).includes(filterProduto);
-    return matchSearch && matchStatus && matchPrio && matchNicho && matchCidade && matchProduto;
+    const matchSemAcao = !filterSemAcao || !getCompanyPendingAction(c);
+    return matchSearch && matchStatus && matchPrio && matchNicho && matchCidade && matchProduto && matchSemAcao;
   });
 }
 function hasActiveFilters(){
-  return !!(searchTerm || filterStatus || filterPrio || filterNicho || filterCidade || filterProduto);
+  return !!(searchTerm || filterStatus || filterPrio || filterNicho || filterCidade || filterProduto || filterSemAcao);
 }
 function renderFilterBar(){
   return `<div class="filters">
@@ -816,11 +1428,12 @@ function renderFilterBar(){
       <option value="Média" ${filterPrio==='Média'?'selected':''}>Média</option>
       <option value="Baixa" ${filterPrio==='Baixa'?'selected':''}>Baixa</option>
     </select>
+    <label class="checkbox-filter"><input type="checkbox" id="semAcaoFilter" ${filterSemAcao?'checked':''}> Sem próxima ação</label>
     ${hasActiveFilters()?'<button class="btn btn-ghost btn-sm" onclick="clearFilters()">Limpar filtros</button>':''}
   </div>`;
 }
 function clearFilters(){
-  searchTerm=''; filterStatus=''; filterPrio=''; filterNicho=''; filterCidade=''; filterProduto='';
+  searchTerm=''; filterStatus=''; filterPrio=''; filterNicho=''; filterCidade=''; filterProduto=''; filterSemAcao=false;
   render();
 }
 
@@ -828,10 +1441,31 @@ function renderDashboard(){
   const pending = allPendingActions();
   const overdue = pending.filter(p=>daysDiff(p.date)<0);
   const today = pending.filter(p=>daysDiff(p.date)===0);
-  const ativos = companies.filter(c=>c.statusFunil==='Cliente Ativo').length;
-  const ganhos = companies.filter(c=>c.statusFunil==='Fechado Ganho').length;
+  const clientes = companies.filter(c=>c.statusFunil==='Cliente').length;
+  const emNegociacao = companies.filter(c=>c.statusFunil==='Em Negociação').length;
 
-  const upcoming = pending.filter(p=>daysDiff(p.date)<=3).slice(0,12);
+  const upcoming = pending.filter(p=>daysDiff(p.date)<=3);
+
+  // Resumo das ligações feitas hoje, por resultado — para o controle diário.
+  const hojeStr = localDateStr();
+  const ligacoesHoje = getAllHistoricoFlat().filter(h=> h.tipo==='Ligação' && datePartOf(h.data)===hojeStr);
+  const resultadosHoje = {};
+  RESULTADOS.forEach(r=> resultadosHoje[r]=0);
+  let semResultadoHoje = 0;
+  ligacoesHoje.forEach(h=>{
+    if(h.resultado && resultadosHoje[h.resultado]!==undefined) resultadosHoje[h.resultado]++;
+    else semResultadoHoje++;
+  });
+
+  // Agrupa os tickets por "dias de atraso/antecedência" (dd), pra mostrar
+  // todas as empresas daquele grupo dentro de um único cartão.
+  const groups = {};
+  upcoming.forEach(p=>{
+    const dd = daysDiff(p.date);
+    if(!groups[dd]) groups[dd] = [];
+    groups[dd].push(p);
+  });
+  const ddKeys = Object.keys(groups).map(Number).sort((a,b)=>a-b);
 
   const filtering = hasActiveFilters();
   const companyList = filtering
@@ -844,25 +1478,37 @@ function renderDashboard(){
     <button class="btn btn-primary" onclick="openModal(null)">+ Nova Empresa</button>
   </div>
   <div class="kpi-row">
-    <div class="kpi"><div class="lbl">Empresas</div><div class="val">${companies.length}</div></div>
-    <div class="kpi"><div class="lbl">Ações atrasadas</div><div class="val danger">${overdue.length}</div></div>
-    <div class="kpi"><div class="lbl">Ações hoje</div><div class="val accent">${today.length}</div></div>
-    <div class="kpi"><div class="lbl">Clientes ativos</div><div class="val teal">${ativos}</div></div>
-    <div class="kpi"><div class="lbl">Fechados (ganho)</div><div class="val">${ganhos}</div></div>
+    <div class="kpi kpi-click" onclick="openKpiList('empresas')"><div class="lbl">Empresas</div><div class="val">${companies.length}</div></div>
+    <div class="kpi kpi-click" onclick="openKpiList('atrasadas')"><div class="lbl">Ações atrasadas</div><div class="val danger">${overdue.length}</div></div>
+    <div class="kpi kpi-click" onclick="openKpiList('hoje')"><div class="lbl">Ações hoje</div><div class="val accent">${today.length}</div></div>
+    <div class="kpi kpi-click" onclick="openKpiList('clientes')"><div class="lbl">Clientes</div><div class="val teal">${clientes}</div></div>
+    <div class="kpi kpi-click" onclick="openKpiList('negociacao')"><div class="lbl">Em Negociação</div><div class="val">${emNegociacao}</div></div>
   </div>
 
+  <div class="section-label">Ligações de hoje <span style="color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0;">— total: ${ligacoesHoje.length}</span></div>
+  ${ligacoesHoje.length===0 ? '<div class="empty-state">Nenhuma ligação registrada hoje ainda.</div>' : `
+  <div class="calls-summary-row">
+    ${RESULTADOS.map(r=> resultadosHoje[r]>0 ? `<div class="call-stat"><div class="call-stat-val">${resultadosHoje[r]}</div><div class="call-stat-lbl">${r}</div></div>` : '').join('')}
+    ${semResultadoHoje>0 ? `<div class="call-stat"><div class="call-stat-val">${semResultadoHoje}</div><div class="call-stat-lbl">Sem resultado marcado</div></div>` : ''}
+  </div>`}
+
   <div class="section-label">Próximas ações — atrasadas e nos próximos 3 dias</div>
-  ${upcoming.length===0 ? '<div class="empty-state">Nenhuma ação pendente próxima. Registre uma prospecção em uma empresa para começar.</div>' :
+  ${ddKeys.length===0 ? '<div class="empty-state">Nenhuma ação pendente próxima. Registre uma prospecção em uma empresa para começar.</div>' :
   `<div class="ticket-grid">
-    ${upcoming.map(p=>{
-      const dd = daysDiff(p.date);
+    ${ddKeys.map(dd=>{
+      const items = groups[dd].slice().sort((a,b)=>a.date.localeCompare(b.date));
       const cls = dd<0?'overdue':dd===0?'today':'soon';
-      const tag = dd<0?`${Math.abs(dd)}d atrasado`:dd===0?'Hoje':`em ${dd}d`;
-      return `<div class="ticket ${cls}" onclick="openModal('${p.companyId}')">
-        <div class="tdate"><span>${fmtDate(p.date)}</span><span class="tag ${cls}">${tag}</span></div>
-        <div class="tcompany">${escapeHtml(p.companyName)}</div>
-        <div class="taction">${escapeHtml(p.action||'Ação de follow-up')}</div>
-        ${p.produtos && p.produtos.length ? `<div class="tprod">${p.produtos.map(pr=>`<span class="mini-tag">${escapeHtml(pr)}</span>`).join('')}</div>` : ''}
+      const tag = dd<0?`${Math.abs(dd)} dia${Math.abs(dd)===1?'':'s'} atrasado`:dd===0?'Hoje':`Em ${dd} dia${dd===1?'':'s'}`;
+      return `<div class="ticket ${cls}">
+        <div class="tdate"><span class="tag ${cls}" style="font-size:11.5px;">${tag}</span><span>${items.length} empresa${items.length===1?'':'s'}</span></div>
+        <div class="ticket-companies">
+          ${items.map(p=>`
+            <div class="ticket-company-item" data-open-company="${escapeAttr(p.companyId)}">
+              <div class="tcompany">${escapeHtml(p.companyName)}${timePartOf(p.date)?` <span class="mono" style="font-weight:500;color:var(--muted);font-size:11.5px;">· ${timePartOf(p.date)}</span>`:''}</div>
+              <div class="taction">${escapeHtml(p.action||'Ação de follow-up')}</div>
+            </div>
+          `).join('')}
+        </div>
       </div>`;
     }).join('')}
   </div>`}
@@ -876,36 +1522,145 @@ function renderDashboard(){
   `;
 }
 
+/* ---------------- CARTÕES DE INDICADORES: lista completa ao clicar ---------------- */
+function openKpiList(kind){
+  let title, list;
+  const pendingAll = allPendingActions();
+  const withPending = (c)=>{
+    const p = getCompanyPendingAction(c);
+    return { id:c.id, nome:c.nome, sortKey: p?p.date:'9999-12-31', dateLabel: p?fmtDateTime(p.date):'Sem ação pendente' };
+  };
+  if(kind==='empresas'){
+    title = 'Todas as Empresas';
+    list = companies.map(withPending);
+  } else if(kind==='atrasadas'){
+    title = 'Ações Atrasadas';
+    list = pendingAll.filter(p=>daysDiff(p.date)<0).map(p=>({ id:p.companyId, nome:p.companyName, sortKey:p.date, dateLabel: `${fmtDateTime(p.date)} · ${Math.abs(daysDiff(p.date))}d atrasado` }));
+  } else if(kind==='hoje'){
+    title = 'Ações Hoje';
+    list = pendingAll.filter(p=>daysDiff(p.date)===0).map(p=>({ id:p.companyId, nome:p.companyName, sortKey:p.date, dateLabel: fmtDateTime(p.date) }));
+  } else if(kind==='clientes'){
+    title = 'Clientes';
+    list = companies.filter(c=>c.statusFunil==='Cliente').map(withPending);
+  } else if(kind==='negociacao'){
+    title = 'Em Negociação';
+    list = companies.filter(c=>c.statusFunil==='Em Negociação').map(withPending);
+  } else return;
+
+  list.sort((a,b)=> a.sortKey.localeCompare(b.sortKey));
+  renderKpiListModal(title, list);
+}
+
+function renderKpiListModal(title, list){
+  const modal = document.getElementById('kpiModal');
+  modal.innerHTML = `
+    <div class="modal-head">
+      <h2>${escapeHtml(title)} <span class="mono" style="font-size:12px;color:var(--muted);font-weight:500;">(${list.length})</span></h2>
+      <button class="modal-close" onclick="closeKpiList()">✕</button>
+    </div>
+    <div class="tab-content" style="padding:16px 24px 22px 24px;">
+      ${list.length===0 ? '<div class="empty-state">Nenhuma empresa encontrada neste grupo.</div>' : `
+        <div class="hist-list">
+          ${list.map(item=>`
+            <div class="hist-item" style="cursor:pointer;" data-open-company="${escapeAttr(item.id)}">
+              <div class="hi-top">
+                <span style="font-size:14px;font-weight:700;">${escapeHtml(item.nome||'(sem nome)')}</span>
+                <span class="hi-date">${escapeHtml(item.dateLabel)}</span>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `}
+    </div>
+    <div class="modal-foot" style="justify-content:flex-end;">
+      <button class="btn btn-ghost" onclick="closeKpiList()">Fechar</button>
+    </div>
+  `;
+  document.getElementById('kpiOverlay').classList.add('open');
+}
+function closeKpiList(){
+  document.getElementById('kpiOverlay').classList.remove('open');
+}
+
+
 /* ---------------- EMPRESAS (list) ---------------- */
 function renderEmpresas(){
   let list = applyCompanyFilters(companies);
+  const selCount = selectedForSchedule.size;
+  const amanha = new Date(); amanha.setDate(amanha.getDate()+1);
+  const amanhaStr = localDateStr(amanha);
   return `
   <div class="topbar">
     <div><div class="page-title">Empresas</div><div class="page-sub">${companies.length} cadastradas</div></div>
     <button class="btn btn-primary" onclick="openModal(null)">+ Nova Empresa</button>
   </div>
   ${renderFilterBar()}
-  ${list.length===0 ? '<div class="empty-companies">Nenhuma empresa encontrada com esses filtros.</div>' : renderCompanyTable(list)}
+  ${selCount>0 ? `
+  <div class="bulk-schedule-bar">
+    <span><strong>${selCount}</strong> empresa${selCount===1?'':'s'} selecionada${selCount===1?'':'s'}</span>
+    <label>Ligar em: <input type="date" id="bulkScheduleDate" value="${amanhaStr}"></label>
+    <button class="btn btn-primary btn-sm" onclick="bulkScheduleCall()">Agendar ligação</button>
+    <button class="btn btn-ghost btn-sm" onclick="clearSelection()">Limpar seleção</button>
+  </div>` : ''}
+  ${list.length===0 ? '<div class="empty-companies">Nenhuma empresa encontrada com esses filtros.</div>' : renderCompanyTable(list, {selectable:true})}
   `;
 }
 
-function renderCompanyTable(list){
+function clearSelection(){
+  selectedForSchedule.clear();
+  render();
+}
+
+async function bulkScheduleCall(){
+  const dateInput = document.getElementById('bulkScheduleDate');
+  const date = dateInput ? dateInput.value : '';
+  if(!date){ showToast('Escolha uma data para a ligação.'); return; }
+  if(selectedForSchedule.size===0) return;
+  const ids = [...selectedForSchedule];
+  const hoje = localDateStr();
+  ids.forEach(id=>{
+    const c = companies.find(x=>x.id===id);
+    if(!c) return;
+    c.historico.push({
+      id: uid(),
+      data: hoje,
+      tipo: 'Ligação',
+      whatsappNumero: '',
+      resultado: 'Reagendado',
+      descricao: 'Agendamento em lote — ligar para follow-up.',
+      proximaAcao: 'Ligar para o cliente',
+      dataProximaAcao: date,
+      statusProximaAcao: 'Pendente'
+    });
+    saveCompanyDoc(c);
+  });
+  selectedForSchedule.clear();
+  render();
+  showToast(`${ids.length} empresa(s) agendada(s) para ${fmtDate(date)}.`);
+}
+
+function renderCompanyTable(list, opts){
+  opts = opts || {};
+  const withSelect = !!opts.selectable;
   return `<table>
-    <thead><tr><th></th><th>Empresa</th><th>Nicho</th><th>Cidade</th><th>Produto</th><th>Status</th><th>Próxima ação</th><th></th></tr></thead>
+    <thead><tr>${withSelect?'<th></th>':''}<th></th><th>Empresa</th><th>Nicho</th><th>Cidade</th><th>Produto</th><th>Status</th><th>Próxima ação</th><th></th></tr></thead>
     <tbody>
       ${list.map(c=>{
-        const nextActions = c.historico.filter(h=>h.dataProximaAcao).sort((a,b)=>a.dataProximaAcao.localeCompare(b.dataProximaAcao));
-        const next = nextActions[0];
+        const lastHist = latestHistoricoOf(c);
+        const nextDate = lastHist ? lastHist.dataProximaAcao : '';
+        const nextStatus = lastHist ? (lastHist.statusProximaAcao || 'Pendente') : '';
+        const isOverdue = nextDate && nextStatus==='Pendente' && daysDiff(nextDate)<0;
         const produtos = (c.comercial && c.comercial.produtos) || [];
-        return `<tr class="row-hover" onclick="openModal('${c.id}')">
+        return `<tr class="row-hover" data-open-company="${escapeAttr(c.id)}">
+          ${withSelect?`<td><input type="checkbox" data-select-company="${escapeAttr(c.id)}" ${selectedForSchedule.has(c.id)?'checked':''}></td>`:''}
           <td><span class="prio prio-${(c.prioridade||'Média').toLowerCase()==='alta'?'alta':(c.prioridade==='Baixa'?'baixa':'media')}"></span></td>
           <td><strong>${escapeHtml(c.nome||'(sem nome)')}</strong></td>
           <td>${escapeHtml(c.nicho||'—')}</td>
           <td>${escapeHtml(c.cidade||'—')}${c.estado?'/'+escapeHtml(c.estado):''}</td>
           <td>${produtos.length? produtos.map(pr=>`<span class="mini-tag">${escapeHtml(pr)}</span>`).join(' ') : '<span style="color:var(--muted);font-size:12px">—</span>'}</td>
-          <td><span class="pill ${STATUS_CLASS[c.statusFunil]||'pill-lead'}">${c.statusFunil}</span></td>
-          <td>${next? `<span class="mono" style="font-size:12px">${fmtDate(next.dataProximaAcao)}</span>` : '<span style="color:var(--muted);font-size:12px">—</span>'}</td>
-          <td onclick="event.stopPropagation()"><button class="btn btn-ghost btn-sm" onclick="deleteCompany('${c.id}')">Excluir</button></td>
+          <td><span class="pill ${STATUS_CLASS[c.statusFunil]||'pill-prospectando'}">${c.statusFunil}</span></td>
+          <td>${nextDate? `<span class="mono" style="font-size:12px;${isOverdue?'color:var(--danger);font-weight:600;':''}">${fmtDateTime(nextDate)}</span>` : '<span style="color:var(--muted);font-size:12px">—</span>'}</td>
+          <td><button class="btn btn-ghost btn-sm" data-delete-company="${escapeAttr(c.id)}">Excluir</button></td>
         </tr>`;
       }).join('')}
     </tbody>
@@ -925,7 +1680,7 @@ function renderPipeline(){
       return `<div class="kcol">
         <div class="kcol-head"><span>${status}</span><span>${items.length}</span></div>
         <div class="kcol-body">
-          ${items.map(c=>`<div class="kcard" onclick="openModal('${c.id}')">
+          ${items.map(c=>`<div class="kcard" data-open-company="${escapeAttr(c.id)}">
             <div class="kn">${escapeHtml(c.nome||'(sem nome)')}</div>
             <div class="kd">${escapeHtml(c.nicho||'')}</div>
           </div>`).join('') || '<div style="font-size:11px;color:var(--muted);padding:6px;">Vazio</div>'}
@@ -936,19 +1691,31 @@ function renderPipeline(){
 }
 
 /* ---------------- MODAL: COMPANY FORM ---------------- */
+let sectionCollapsed = {};
+let editingHistoricoId = null; // id do registro de histórico atualmente sendo editado (ou null)
+let historicoListOpen = false; // controla se a lista de contatos já registrados aparece ou fica oculta
+
 function openModal(id){
   editingId = id;
-  renderModal();
+  sectionCollapsed = {basico:false, contato:true, gbp:true, site:true, comercial:true, historico:true};
+  openCombo = null;
+  editingHistoricoId = null;
+  historicoListOpen = false;
+  window.__draft = null;
+  renderModal(true);
   document.getElementById('overlay').classList.add('open');
 }
 function closeModal(){
   document.getElementById('overlay').classList.remove('open');
   editingId = null;
+  editingHistoricoId = null;
+  historicoListOpen = false;
 }
 
 function getEditingCompany(){
   if(!editingId) return null;
-  return companies.find(c=>c.id===editingId);
+  const found = companies.find(c=>c.id===editingId);
+  return found ? normalizeCompany(found) : null;
 }
 
 const SECTIONS = [
@@ -959,11 +1726,25 @@ const SECTIONS = [
   {key:'comercial', label:'Comercial', title:'Comercial'},
 ];
 
-function renderModal(){
+function toggleSection(key){
+  sectionCollapsed[key] = !sectionCollapsed[key];
+  rerenderModalPreserveScroll();
+}
+
+function sectionHeader(key, title){
+  const collapsed = !!sectionCollapsed[key];
+  return `<h3 class="pane-title pane-title-toggle" onclick="toggleSection('${key}')">
+    <span class="pane-chevron ${collapsed?'':'open'}">▸</span> ${title}
+  </h3>`;
+}
+
+function renderModal(forceReload){
   const isNew = !editingId;
-  const c = isNew ? emptyCompany() : getEditingCompany();
-  if(!isNew && !c){ closeModal(); return; }
-  window.__draft = isNew ? c : JSON.parse(JSON.stringify(c)); // work on a draft copy
+  if(forceReload || !window.__draft){
+    const c = isNew ? emptyCompany() : getEditingCompany();
+    if(!isNew && !c){ closeModal(); return; }
+    window.__draft = isNew ? c : JSON.parse(JSON.stringify(c)); // work on a draft copy
+  }
 
   const d = window.__draft;
   const modal = document.getElementById('modal');
@@ -980,24 +1761,24 @@ function renderModal(){
     <div class="tab-content" id="modalScrollArea">
       ${SECTIONS.map(s=>`
         <div class="section-block" id="sec-${s.key}">
-          <h3 class="pane-title">${s.title}</h3>
-          ${paneFns[s.key](d)}
+          ${sectionHeader(s.key, s.title)}
+          <div class="pane-body ${sectionCollapsed[s.key]?'collapsed':''}">${paneFns[s.key](d)}</div>
         </div>
       `).join('')}
       ${!isNew?`
         <div class="section-block" id="sec-historico">
-          <h3 class="pane-title">Histórico (${d.historico.length})</h3>
-          ${paneHistorico(d)}
+          ${sectionHeader('historico', 'Histórico ('+d.historico.length+')')}
+          <div class="pane-body ${sectionCollapsed['historico']?'collapsed':''}">${paneHistorico(d)}</div>
         </div>
       `:`
         <div class="section-block" id="sec-historico">
-          <h3 class="pane-title">Histórico</h3>
-          <div class="empty-state">Salve a empresa primeiro para começar a registrar o histórico de contatos.</div>
+          ${sectionHeader('historico', 'Histórico')}
+          <div class="pane-body ${sectionCollapsed['historico']?'collapsed':''}"><div class="empty-state">Salve a empresa primeiro para começar a registrar o histórico de contatos.</div></div>
         </div>
       `}
     </div>
     <div class="modal-foot">
-      <div>${isNew?'':`<button class="btn btn-danger btn-sm" onclick="deleteCompany('${d.id}');closeModal();">Excluir empresa</button>`}</div>
+      <div>${isNew?'':`<button class="btn btn-danger btn-sm" data-delete-company-close="${escapeAttr(d.id)}">Excluir empresa</button>`}</div>
       <div style="display:flex;gap:8px;">
         <button class="btn btn-ghost" onclick="attemptCloseModal()">Fechar</button>
         <button class="btn btn-primary" onclick="saveCompanyForm()">${isNew?'Criar empresa':'Salvar alterações'}</button>
@@ -1009,14 +1790,25 @@ function renderModal(){
 
 function scrollToSection(key){
   captureFormIntoDraft();
+  sectionCollapsed[key] = false;
+  renderModal();
   const el = document.getElementById('sec-'+key);
   if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+function rerenderModalPreserveScroll(){
+  const scrollArea = document.getElementById('modalScrollArea');
+  const scrollTop = scrollArea ? scrollArea.scrollTop : 0;
+  captureFormIntoDraft();
+  renderModal();
+  const newScrollArea = document.getElementById('modalScrollArea');
+  if(newScrollArea) newScrollArea.scrollTop = scrollTop;
 }
 
 function paneBasico(d){
   return `<div class="form-grid">
     <div class="field span2"><label>Nome da Empresa</label><input data-f="nome" value="${escapeAttr(d.nome)}"></div>
-    <div class="field"><label>Nicho</label><input data-f="nicho" value="${escapeAttr(d.nicho)}" placeholder="Ex: Clínica odontológica"></div>
+    ${comboField('nicho', 'Nicho', d.nicho)}
     <div class="field"><label>Porte</label>
       <select data-f="porte"><option value="">Selecione</option>
         ${['MEI','Pequena','Média','Grande'].map(o=>`<option ${d.porte===o?'selected':''}>${o}</option>`).join('')}
@@ -1024,10 +1816,10 @@ function paneBasico(d){
     </div>
     <div class="field"><label>Cidade</label><input data-f="cidade" value="${escapeAttr(d.cidade)}"></div>
     <div class="field"><label>Estado</label><input data-f="estado" value="${escapeAttr(d.estado)}" maxlength="2" placeholder="GO"></div>
-    <div class="field"><label>Telefone 1</label><input data-f="tel1" value="${escapeAttr(d.tel1)}"></div>
-    <div class="field"><label>Telefone 2</label><input data-f="tel2" value="${escapeAttr(d.tel2)}"></div>
-    <div class="field"><label>Telefone 3</label><input data-f="tel3" value="${escapeAttr(d.tel3)}"></div>
-    <div class="field"><label>WhatsApp</label><input data-f="whatsapp" value="${escapeAttr(d.whatsapp)}"></div>
+    <div class="field"><label>Telefone 1</label><input data-f="tel1" value="${escapeAttr(d.tel1)}" oninput="this.value=maskPhoneBR(this.value)" placeholder="(99) 99999-9999"></div>
+    <div class="field"><label>Telefone 2</label><input data-f="tel2" value="${escapeAttr(d.tel2)}" oninput="this.value=maskPhoneBR(this.value)" placeholder="(99) 99999-9999"></div>
+    <div class="field"><label>Telefone 3</label><input data-f="tel3" value="${escapeAttr(d.tel3)}" oninput="this.value=maskPhoneBR(this.value)" placeholder="(99) 99999-9999"></div>
+    <div class="field"><label>WhatsApp</label><input data-f="whatsapp" value="${escapeAttr(d.whatsapp)}" oninput="this.value=maskPhoneBR(this.value)" placeholder="(99) 99999-9999"></div>
     <div class="field span2"><label>E-mail</label><input data-f="email" value="${escapeAttr(d.email)}"></div>
     <div class="field span2">
       <label>Site Atual</label>
@@ -1045,12 +1837,7 @@ function paneBasico(d){
       <label>Link Facebook</label>
       <div class="field-link"><input data-f="linkFacebook" id="f-linkFacebook" value="${escapeAttr(d.linkFacebook)}"><button type="button" class="link-open-btn" onclick="openUrlField('f-linkFacebook')" title="Abrir link">↗</button></div>
     </div>
-    <div class="field"><label>Origem do Lead</label>
-      <select data-f="origemLead" onchange="toggleOrigemOutro(this)">
-        <option value="">Selecione</option>
-        ${ORIGENS.map(o=>`<option ${d.origemLead===o?'selected':''}>${o}</option>`).join('')}
-      </select>
-    </div>
+    ${comboField('origem', 'Origem do Lead', d.origemLead)}
     <div class="field" id="origemOutroWrap" style="${d.origemLead==='Outro'?'':'display:none;'}">
       <label>Qual outra origem?</label>
       <input data-f="origemLeadOutro" value="${escapeAttr(d.origemLeadOutro)}" placeholder="Ex: Panfletagem, Feira, Evento...">
@@ -1063,10 +1850,19 @@ function paneBasico(d){
     </div>
     <div class="field"><label>Status no Funil</label>
       <select data-f="statusFunil">
-        ${STATUS_OPTS.map(o=>`<option ${d.statusFunil===o?'selected':''}>${o}</option>`).join('')}
+        ${STATUS_OPTS.map(o=>`<option value="${o}" ${d.statusFunil===o?'selected':''}>${o}</option>`).join('')}
       </select>
     </div>
   </div>`;
+}
+
+function maskPhoneBR(v){
+  v = (v||'').replace(/\D/g,'').slice(0,11);
+  if(v.length > 10) return v.replace(/(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+  if(v.length > 6) return v.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+  if(v.length > 2) return v.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+  if(v.length > 0) return v.replace(/(\d{0,2})/, '($1');
+  return v;
 }
 
 function toggleOrigemOutro(sel){
@@ -1091,9 +1887,10 @@ function paneContato(d){
     <div class="field span2"><label>Nome do Decisor</label><input data-f="decisorNome" value="${escapeAttr(d.decisorNome)}"></div>
     <div class="field"><label>Cargo</label><input data-f="decisorCargo" value="${escapeAttr(d.decisorCargo)}"></div>
     <div class="field"><label>Melhor Horário p/ Contato</label><input data-f="melhorHorario" value="${escapeAttr(d.melhorHorario)}" placeholder="Ex: manhã, após 14h..."></div>
-    <div class="field"><label>Telefone do Responsável</label><input data-f="decisorTel" value="${escapeAttr(d.decisorTel)}"></div>
-    <div class="field"><label>WhatsApp do Responsável</label><input data-f="decisorWhats" value="${escapeAttr(d.decisorWhats)}"></div>
+    <div class="field"><label>Telefone do Responsável</label><input data-f="decisorTel" value="${escapeAttr(d.decisorTel)}" oninput="this.value=maskPhoneBR(this.value)" placeholder="(99) 99999-9999"></div>
+    <div class="field"><label>WhatsApp do Responsável</label><input data-f="decisorWhats" value="${escapeAttr(d.decisorWhats)}" oninput="this.value=maskPhoneBR(this.value)" placeholder="(99) 99999-9999"></div>
     <div class="field span2"><label>E-mail do Responsável</label><input data-f="decisorEmail" value="${escapeAttr(d.decisorEmail)}"></div>
+    <div class="field span2"><label>Observações</label><textarea data-f="observacoesContato" placeholder="Qualquer detalhe útil sobre o contato...">${escapeHtml(d.observacoesContato)}</textarea></div>
   </div>`;
 }
 
@@ -1113,8 +1910,11 @@ function paneGbp(d){
     <div class="field"><label>Nota Média no Google</label><input data-g="notaMedia" value="${escapeAttr(g.notaMedia)}" placeholder="Ex: 4.3"></div>
     <div class="field"><label>Qtd. de Fotos</label><input data-g="qtdFotos" value="${escapeAttr(g.qtdFotos)}"></div>
     <div class="field"><label>Última Atualização de Fotos</label><input type="date" data-g="ultimaAtualizacaoFotos" value="${escapeAttr(g.ultimaAtualizacaoFotos)}"></div>
-    <div class="field span2"><label>Concorrentes Diretos</label><input data-g="concorrentes" value="${escapeAttr(g.concorrentes)}" placeholder="Separe por vírgula"></div>
-    <div class="field span2"><label>Posição dos Concorrentes</label><input data-g="posicaoConcorrentes" value="${escapeAttr(g.posicaoConcorrentes)}"></div>
+    <div class="field span2">
+      <label>Posição/Concorrentes Diretos</label>
+      <textarea data-g="concorrentes" placeholder="Ex: Vidros Ideal (2ª posição), Vidraçaria Center (3ª posição)">${escapeHtml(g.concorrentes)}</textarea>
+    </div>
+    <div class="field span2"><label>Observações</label><textarea data-g="observacoes" placeholder="Qualquer detalhe útil sobre o perfil no Google...">${escapeHtml(g.observacoes)}</textarea></div>
   </div>`;
 }
 
@@ -1135,22 +1935,65 @@ function paneSite(d){
       <select data-s="otimizadoSeo"><option value="">Selecione</option><option ${s.otimizadoSeo==='Sim'?'selected':''}>Sim</option><option ${s.otimizadoSeo==='Parcial'?'selected':''}>Parcial</option><option ${s.otimizadoSeo==='Não'?'selected':''}>Não</option></select>
     </div>
     <div class="field span2"><label>Palavras-chave Alvo</label><input data-s="palavrasChave" value="${escapeAttr(s.palavrasChave)}" placeholder="Separe por vírgula"></div>
+    <div class="field span2"><label>Observações</label><textarea data-s="observacoes" placeholder="Qualquer detalhe útil sobre o site...">${escapeHtml(s.observacoes)}</textarea></div>
   </div>`;
 }
 
 function paneComercial(d){
   const co = d.comercial;
+  const has = (p)=> co.produtos.includes(p);
   return `<div class="form-grid full">
     <div class="field">
       <label>Produtos de Interesse</label>
       <div class="chip-select">
-        ${PRODUTOS.map(p=>`<div class="chip ${co.produtos.includes(p)?'selected':''}" data-chip="${escapeAttr(p)}" onclick="toggleProduto(this)">${p}</div>`).join('')}
+        ${PRODUTOS.map(p=>`<div class="chip ${has(p)?'selected':''}" data-chip="${escapeAttr(p)}" onclick="toggleProduto(this)">${p}</div>`).join('')}
       </div>
     </div>
   </div>
-  <div class="form-grid" style="margin-top:14px;">
-    <div class="field"><label>Valor da Proposta (R$)</label><input data-c="valorProposta" value="${escapeAttr(co.valorProposta)}"></div>
-    <div class="field"><label>Valor da Mensalidade (R$)</label><input data-c="valorMensalidade" value="${escapeAttr(co.valorMensalidade)}"></div>
+
+  ${!has('Perfil Google (GBP)') ? '' : `
+  <div class="price-block">
+    <div class="price-block-title">Perfil Google (GBP)</div>
+    <div class="form-grid">
+      <div class="field"><label>Nível do Serviço</label>
+        <select data-c="precos.gbp.nivel"><option value="">Selecione</option>
+          ${GBP_NIVEIS.map(n=>`<option ${co.precos.gbp.nivel===n?'selected':''}>${n}</option>`).join('')}
+        </select>
+      </div>
+      <div class="field"><label>Valor de Entrada / Único (R$)</label><input data-c="precos.gbp.valor" value="${escapeAttr(co.precos.gbp.valor)}"></div>
+      <div class="field"><label>Mensalidade (R$)</label><input data-c="precos.gbp.mensalidade" value="${escapeAttr(co.precos.gbp.mensalidade)}" placeholder="Deixe em branco se for Nível 1"></div>
+    </div>
+  </div>`}
+
+  ${!has('Criação de Site') ? '' : `
+  <div class="price-block">
+    <div class="price-block-title">Criação de Site</div>
+    <div class="form-grid">
+      <div class="field"><label>Valor (R$)</label><input data-c="precos.site.valor" value="${escapeAttr(co.precos.site.valor)}"></div>
+      <div class="field"><label>Mensalidade (R$)</label><input data-c="precos.site.mensalidade" value="${escapeAttr(co.precos.site.mensalidade)}" placeholder="Se houver"></div>
+    </div>
+  </div>`}
+
+  ${!has('SEO') ? '' : `
+  <div class="price-block">
+    <div class="price-block-title">SEO</div>
+    <div class="form-grid">
+      <div class="field"><label>Valor (R$)</label><input data-c="precos.seo.valor" value="${escapeAttr(co.precos.seo.valor)}"></div>
+      <div class="field"><label>Mensalidade (R$)</label><input data-c="precos.seo.mensalidade" value="${escapeAttr(co.precos.seo.mensalidade)}" placeholder="Se houver"></div>
+    </div>
+  </div>`}
+
+  ${!has('Planejamento Estratégico') ? '' : `
+  <div class="price-block">
+    <div class="price-block-title">Planejamento Estratégico</div>
+    <div class="form-grid">
+      <div class="field"><label>Valor (R$)</label><input data-c="precos.planejamento.valor" value="${escapeAttr(co.precos.planejamento.valor)}"></div>
+    </div>
+  </div>`}
+
+  ${co.produtos.length===0 ? '<div class="empty-state" style="margin-top:14px;">Selecione ao menos um produto acima para lançar os valores.</div>' : ''}
+
+  <div class="form-grid" style="margin-top:18px;">
     <div class="field"><label>Data da Proposta Enviada</label><input type="date" data-c="dataProposta" value="${escapeAttr(co.dataProposta)}"></div>
     <div class="field"><label>Status da Proposta</label>
       <select data-c="statusProposta"><option value="">Selecione</option>
@@ -1167,7 +2010,7 @@ function toggleProduto(el){
   const d = window.__draft;
   const idx = d.comercial.produtos.indexOf(val);
   if(idx>=0) d.comercial.produtos.splice(idx,1); else d.comercial.produtos.push(val);
-  el.classList.toggle('selected');
+  rerenderModalPreserveScroll();
 }
 
 function paneHistorico(d){
@@ -1175,7 +2018,7 @@ function paneHistorico(d){
   return `
     <div class="hist-add">
       <div class="form-grid">
-        <div class="field"><label>Data do Contato</label><input type="date" id="h-data" value="${new Date().toISOString().slice(0,10)}"></div>
+        <div class="field"><label>Data do Contato</label><input type="datetime-local" id="h-data" value="${nowLocalDateTimeStr()}"></div>
         <div class="field"><label>Tipo de Prospecção</label>
           <select id="h-tipo">${TIPOS_PROSPECCAO.map(t=>`<option>${t}</option>`).join('')}</select>
         </div>
@@ -1185,48 +2028,135 @@ function paneHistorico(d){
         </div>
         <div class="field span2"><label>Descrição — o que foi falado</label><textarea id="h-desc" placeholder="Ex: Falei com a recepcionista, ela pediu para ligar depois das 14h..."></textarea></div>
         <div class="field"><label>Próxima Ação</label><input id="h-proxacao" placeholder="Ex: Ligar novamente, enviar proposta..."></div>
-        <div class="field"><label>Data da Próxima Ação</label><input type="date" id="h-proxdata"></div>
+        <div class="field"><label>Data da Próxima Ação</label><input type="datetime-local" id="h-proxdata"></div>
       </div>
       <button class="btn btn-primary btn-sm" onclick="addHistorico()">+ Registrar contato</button>
     </div>
-    <div class="hist-list">
-      ${sorted.length===0? '<div class="empty-state">Nenhum contato registrado ainda.</div>' : sorted.map(h=>`
-        <div class="hist-item">
-          <div class="hi-top">
-            <span class="hi-date">${fmtDate(h.data)}</span>
-            <span class="hi-type">${h.tipo}${h.whatsappNumero?' · '+escapeHtml(h.whatsappNumero):''}</span>
-            <button class="hist-del" onclick="deleteHistorico('${h.id}')">excluir</button>
-          </div>
-          <div class="hi-desc">${escapeHtml(h.descricao||'—')}</div>
-          ${h.resultado?`<div class="hi-result">Resultado: ${escapeHtml(h.resultado)}</div>`:''}
-          ${h.proximaAcao||h.dataProximaAcao?`<div class="hi-next">Próxima ação: ${escapeHtml(h.proximaAcao||'')} ${h.dataProximaAcao?'— '+fmtDate(h.dataProximaAcao):''}</div>`:''}
+    <div class="pane-title-toggle" style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:${historicoListOpen?'12px':'0'};" onclick="toggleHistoricoList()">
+      <span class="pane-chevron ${historicoListOpen?'open':''}">▸</span>
+      ${historicoListOpen ? 'Ocultar' : 'Ver'} contatos já registrados (${sorted.length})
+    </div>
+    ${historicoListOpen ? `<div class="hist-list">
+      ${sorted.length===0? '<div class="empty-state">Nenhum contato registrado ainda.</div>' : sorted.map(h=> h.id===editingHistoricoId ? renderHistoricoEditForm(h) : renderHistoricoItem(h)).join('')}
+    </div>` : ''}
+  `;
+}
+
+function toggleHistoricoList(){
+  historicoListOpen = !historicoListOpen;
+  rerenderModalPreserveScroll();
+}
+
+function renderHistoricoItem(h){
+  const status = h.statusProximaAcao || 'Pendente';
+  const hasNext = !!(h.proximaAcao || h.dataProximaAcao);
+  return `
+    <div class="hist-item">
+      <div class="hi-top">
+        <span class="hi-date">${fmtDateTime(h.data)}</span>
+        <span class="hi-type">${h.tipo}${h.whatsappNumero?' · '+escapeHtml(h.whatsappNumero):''}</span>
+        <button class="btn btn-ghost btn-sm" style="padding:3px 8px;" onclick="openHistoricoEdit('${h.id}')">Editar / status</button>
+        <button class="hist-del" onclick="deleteHistorico('${h.id}')">excluir</button>
+      </div>
+      <div class="hi-desc">${escapeHtml(h.descricao||'—')}</div>
+      ${h.resultado?`<div class="hi-result">Resultado: ${escapeHtml(h.resultado)}</div>`:''}
+      ${hasNext?`<div class="hi-next">Próxima ação: ${escapeHtml(h.proximaAcao||'')} ${h.dataProximaAcao?'— '+fmtDateTime(h.dataProximaAcao):''}
+        <span class="sc-pill ${STATUS_CONTATO_CLASS[status]}">${status}</span>
+      </div>`:''}
+    </div>
+  `;
+}
+
+function renderHistoricoEditForm(h){
+  const status = h.statusProximaAcao || 'Pendente';
+  return `
+    <div class="hist-item" style="border-left-color:var(--accent);">
+      <div class="form-grid">
+        <div class="field"><label>Data do Contato</label><input type="datetime-local" id="eh-data-${h.id}" value="${escapeAttr(toDateTimeLocalValue(h.data))}"></div>
+        <div class="field"><label>Tipo de Prospecção</label>
+          <select id="eh-tipo-${h.id}">${TIPOS_PROSPECCAO.map(t=>`<option ${h.tipo===t?'selected':''}>${t}</option>`).join('')}</select>
         </div>
-      `).join('')}
+        <div class="field"><label>Qual WhatsApp usei</label><input id="eh-whatsnum-${h.id}" value="${escapeAttr(h.whatsappNumero||'')}" placeholder="Ex: número comercial 1"></div>
+        <div class="field"><label>Resultado</label>
+          <select id="eh-resultado-${h.id}">${RESULTADOS.map(r=>`<option ${h.resultado===r?'selected':''}>${r}</option>`).join('')}</select>
+        </div>
+        <div class="field span2"><label>Descrição — o que foi falado</label><textarea id="eh-desc-${h.id}">${escapeHtml(h.descricao||'')}</textarea></div>
+        <div class="field"><label>Próxima Ação</label><input id="eh-proxacao-${h.id}" value="${escapeAttr(h.proximaAcao||'')}" placeholder="Ex: Ligar novamente, enviar proposta..."></div>
+        <div class="field"><label>Data da Próxima Ação</label><input type="datetime-local" id="eh-proxdata-${h.id}" value="${escapeAttr(toDateTimeLocalValue(h.dataProximaAcao))}"></div>
+        <div class="field"><label>Status do Contato</label>
+          <select id="eh-status-${h.id}">${STATUS_CONTATO_OPTS.map(s=>`<option ${status===s?'selected':''}>${s}</option>`).join('')}</select>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px;">
+        <button class="btn btn-primary btn-sm" onclick="updateHistorico('${h.id}')">Salvar</button>
+        <button class="btn btn-ghost btn-sm" onclick="cancelHistoricoEdit()">Cancelar</button>
+      </div>
     </div>
   `;
 }
 
 function addHistorico(){
+  captureFormIntoDraft();
   const d = window.__draft;
+  const dataProximaAcao = document.getElementById('h-proxdata').value;
   const entry = {
     id: uid(),
-    data: document.getElementById('h-data').value || new Date().toISOString().slice(0,10),
+    data: document.getElementById('h-data').value || nowLocalDateTimeStr(),
     tipo: document.getElementById('h-tipo').value,
     whatsappNumero: document.getElementById('h-whatsnum') ? document.getElementById('h-whatsnum').value : '',
     resultado: document.getElementById('h-resultado').value,
     descricao: document.getElementById('h-desc').value,
     proximaAcao: document.getElementById('h-proxacao').value,
-    dataProximaAcao: document.getElementById('h-proxdata').value
+    dataProximaAcao: dataProximaAcao,
+    statusProximaAcao: dataProximaAcao ? 'Pendente' : ''
   };
   d.historico.push(entry);
+  historicoListOpen = true;
   persistDraft();
   renderModal();
 }
 function deleteHistorico(hid){
+  captureFormIntoDraft();
   const d = window.__draft;
   d.historico = d.historico.filter(h=>h.id!==hid);
   persistDraft();
   renderModal();
+}
+
+/* ---------------- EDITAR REGISTRO DE HISTÓRICO JÁ SALVO ----------------
+   Permite reabrir um contato já lançado para corrigir dados ou, principal-
+   mente, marcar o Status do Contato como Concluído/Cancelado — assim que
+   isso acontece, a próxima ação deixa de contar nos cartões de indicadores
+   e nos tickets do Painel. */
+function openHistoricoEdit(hid){
+  editingHistoricoId = hid;
+  rerenderModalPreserveScroll();
+}
+function cancelHistoricoEdit(){
+  editingHistoricoId = null;
+  rerenderModalPreserveScroll();
+}
+function updateHistorico(hid){
+  const d = window.__draft;
+  const h = d.historico.find(x=>x.id===hid);
+  if(!h) return;
+  h.data = document.getElementById('eh-data-'+hid).value || h.data;
+  h.tipo = document.getElementById('eh-tipo-'+hid).value;
+  h.whatsappNumero = document.getElementById('eh-whatsnum-'+hid) ? document.getElementById('eh-whatsnum-'+hid).value : '';
+  h.resultado = document.getElementById('eh-resultado-'+hid).value;
+  h.descricao = document.getElementById('eh-desc-'+hid).value;
+  h.proximaAcao = document.getElementById('eh-proxacao-'+hid).value;
+  h.dataProximaAcao = document.getElementById('eh-proxdata-'+hid).value;
+  h.statusProximaAcao = document.getElementById('eh-status-'+hid).value;
+  editingHistoricoId = null;
+  const scrollArea = document.getElementById('modalScrollArea');
+  const scrollTop = scrollArea ? scrollArea.scrollTop : 0;
+  persistDraft();
+  renderModal();
+  const newScrollArea = document.getElementById('modalScrollArea');
+  if(newScrollArea) newScrollArea.scrollTop = scrollTop;
+  render();
+  showToast('Histórico atualizado.');
 }
 
 function persistDraft(){
@@ -1242,10 +2172,10 @@ function persistDraft(){
 function captureFormIntoDraft(){
   const d = window.__draft;
   if(!d) return;
-  document.querySelectorAll('[data-f]').forEach(el=>{ d[el.getAttribute('data-f')] = el.value; });
-  document.querySelectorAll('[data-g]').forEach(el=>{ d.gbp[el.getAttribute('data-g')] = el.value; });
-  document.querySelectorAll('[data-s]').forEach(el=>{ d.site[el.getAttribute('data-s')] = el.value; });
-  document.querySelectorAll('[data-c]').forEach(el=>{ d.comercial[el.getAttribute('data-c')] = el.value; });
+  document.querySelectorAll('[data-f]').forEach(el=>{ setNested(d, el.getAttribute('data-f'), el.value); });
+  document.querySelectorAll('[data-g]').forEach(el=>{ setNested(d.gbp, el.getAttribute('data-g'), el.value); });
+  document.querySelectorAll('[data-s]').forEach(el=>{ setNested(d.site, el.getAttribute('data-s'), el.value); });
+  document.querySelectorAll('[data-c]').forEach(el=>{ setNested(d.comercial, el.getAttribute('data-c'), el.value); });
 }
 
 function saveCompanyForm(){
@@ -1254,6 +2184,10 @@ function saveCompanyForm(){
   if(!d.nome || !d.nome.trim()){
     showToast('Informe ao menos o nome da empresa.');
     return false;
+  }
+  if(d.nicho && d.nicho.trim() && !NICHOS.some(n=>n.toLowerCase()===d.nicho.trim().toLowerCase())){
+    NICHOS = sortAlpha([...NICHOS, d.nicho.trim()]);
+    saveNichos();
   }
   const scrollArea = document.getElementById('modalScrollArea');
   const scrollTop = scrollArea ? scrollArea.scrollTop : 0;
@@ -1293,7 +2227,7 @@ function deleteCompany(id){
 /* ---------------- EVENTS ---------------- */
 function attachMainEvents(){
   document.querySelectorAll('.nav-item').forEach(b=>{
-    b.onclick = ()=>{ currentView = b.dataset.view; render(); };
+    b.onclick = ()=>{ currentView = b.dataset.view; render(); closeMobileSidebar(); };
   });
   const s = document.getElementById('searchInput');
   if(s) s.oninput = (e)=>{ searchTerm = e.target.value; render(); document.getElementById('searchInput').focus(); document.getElementById('searchInput').setSelectionRange(searchTerm.length,searchTerm.length); };
@@ -1307,6 +2241,8 @@ function attachMainEvents(){
   if(cf) cf.onchange = (e)=>{ filterCidade = e.target.value; render(); };
   const prf = document.getElementById('produtoFilter');
   if(prf) prf.onchange = (e)=>{ filterProduto = e.target.value; render(); };
+  const saf = document.getElementById('semAcaoFilter');
+  if(saf) saf.onchange = (e)=>{ filterSemAcao = e.target.checked; render(); };
 
   const impFile = document.getElementById('importFile');
   if(impFile) impFile.onchange = handleImportFile;
@@ -1334,9 +2270,92 @@ function escapeHtml(str){
 }
 function escapeAttr(str){ return escapeHtml(str); }
 
+/* ---------------- TEMA CLARO/ESCURO ---------------- */
+const THEME_KEY = 'rota_prospeccao_theme';
+function applyTheme(theme){
+  document.documentElement.setAttribute('data-theme', theme==='light' ? 'light' : 'dark');
+  const btn = document.getElementById('themeToggleBtn');
+  if(btn) btn.textContent = theme==='light' ? '🌙 Modo Escuro' : '☀️ Modo Claro';
+}
+function initTheme(){
+  let saved = 'dark';
+  try{ saved = localStorage.getItem(THEME_KEY) || 'dark'; }catch(e){}
+  applyTheme(saved);
+}
+function toggleTheme(){
+  const atual = document.documentElement.getAttribute('data-theme')==='light' ? 'light' : 'dark';
+  const proximo = atual==='light' ? 'dark' : 'light';
+  applyTheme(proximo);
+  try{ localStorage.setItem(THEME_KEY, proximo); }catch(e){}
+}
+initTheme();
+
 /* Clicar fora do modal não fecha mais automaticamente — evita perder dados
    digitados por um clique sem querer. Fechar é sempre por ação explícita
    (botão "Fechar"/"✕" ou depois de excluir a empresa). */
+
+/* ---------------- CLIQUES DELEGADOS (abrir/excluir empresa) ----------------
+   Em vez de montar onclick="openModal('...')" com o nome/id da empresa
+   dentro da string (o que quebra se o valor tiver aspas ou outros
+   caracteres especiais), usamos data-attributes (sempre escapados como
+   HTML) e um único listener delegado. Isso garante que o clique funciona
+   não importa o que tenha no nome ou no id da empresa. */
+document.getElementById('main').addEventListener('click', function(e){
+  const checkEl = e.target.closest('[data-select-company]');
+  if(checkEl){
+    const id = checkEl.getAttribute('data-select-company');
+    if(selectedForSchedule.has(id)) selectedForSchedule.delete(id); else selectedForSchedule.add(id);
+    render();
+    return;
+  }
+  const delBtn = e.target.closest('[data-delete-company]');
+  if(delBtn){ deleteCompany(delBtn.getAttribute('data-delete-company')); return; }
+  const row = e.target.closest('[data-open-company]');
+  if(row){
+    const id = row.getAttribute('data-open-company');
+    if(!id){ showToast('Não foi possível abrir esta empresa (ID ausente). Recarregue a página e tente novamente.'); return; }
+    openModal(id);
+  }
+});
+document.getElementById('modal').addEventListener('click', function(e){
+  const delCloseBtn = e.target.closest('[data-delete-company-close]');
+  if(delCloseBtn){
+    deleteCompany(delCloseBtn.getAttribute('data-delete-company-close'));
+    closeModal();
+  }
+});
+
+/* ---------------- MENU MOBILE (gaveta) — só interface, não mexe em regra de negócio ---------------- */
+function openMobileSidebar(){
+  const sidebar = document.getElementById('sidebarEl');
+  const backdrop = document.getElementById('mobileSidebarBackdrop');
+  if(sidebar) sidebar.classList.add('mobile-open');
+  if(backdrop) backdrop.classList.add('show');
+}
+function closeMobileSidebar(){
+  const sidebar = document.getElementById('sidebarEl');
+  const backdrop = document.getElementById('mobileSidebarBackdrop');
+  if(sidebar) sidebar.classList.remove('mobile-open');
+  if(backdrop) backdrop.classList.remove('show');
+}
+function toggleMobileSidebar(){
+  const sidebar = document.getElementById('sidebarEl');
+  if(sidebar && sidebar.classList.contains('mobile-open')) closeMobileSidebar();
+  else openMobileSidebar();
+}
+const __mobileMenuBtn = document.getElementById('mobileMenuToggle');
+if(__mobileMenuBtn) __mobileMenuBtn.addEventListener('click', toggleMobileSidebar);
+const __mobileBackdrop = document.getElementById('mobileSidebarBackdrop');
+if(__mobileBackdrop) __mobileBackdrop.addEventListener('click', closeMobileSidebar);
+
+document.getElementById('kpiModal').addEventListener('click', function(e){
+  const row = e.target.closest('[data-open-company]');
+  if(row){
+    const id = row.getAttribute('data-open-company');
+    closeKpiList();
+    openModal(id);
+  }
+});
 
 /* ---------------- INIT ----------------
    O carregamento dos dados agora acontece dentro de onAuthStateChanged,
